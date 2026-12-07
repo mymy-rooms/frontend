@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import AuthField from './AuthField'
 import AuthLayout from './AuthLayout'
-import { login } from "../api/AuthApi"
+import { login } from "../api/authApi"
 import './auth.css'
 
 const initialForm = {
@@ -19,8 +19,9 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
 
   const update = (event) => {
-    const { name, value } = event.target
-    setForm((current) => ({ ...current, [name]: value }))
+    const { name, value } = event.target;
+    const nextValue = name === 'username' ? value.toLowerCase() : value;
+    setForm((current) => ({ ...current, [name]: nextValue }))
     setErrors((current) => ({ ...current, [name]: '' }))
     setSubmitError('');
   }
@@ -41,10 +42,10 @@ export default function LoginPage() {
     setSubmitError('');
     try {
       const { accessToken } = await login({
-        username: form.username.trim(),
+        username: form.username.trim().toLowerCase(),
         password: form.password,
       })
-      localStorage.setItem('accessToekn', accessToken);
+      localStorage.setItem('accessToken', accessToken);
       navigate('/', { replace: true });
     } catch (e) {
       setSubmitError(e.message);
@@ -103,9 +104,14 @@ export default function LoginPage() {
             비밀번호 찾기
           </button>
         </div>
+        {submitError && (
+          <div className="auth-error" role="alert">
+          {submitError}
+          </div>
+        )}
 
-        <button className="auth-primary-button" type="submit">
-          로그인
+        <button className="auth-primary-button" type="submit" disabled={loading}>
+          { loading ? '로그인 중...' : '로그인' }
         </button>
       </form>
     </AuthLayout>

@@ -2,8 +2,31 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AuthField from './AuthField'
 import AuthLayout from './AuthLayout'
-import { signUp } from '../api/AuthApi'
+import { signUp } from '../api/authApi'
 import './auth.css'
+
+const SPECIAL = `!@#$%^&*()_+\\-=\\[\\]{};':",.<>/?\\\\|\`~`
+const ALLOWED_ONLY = new RegExp(`^[A-Za-z\\d${SPECIAL}]+$`)
+const HAS_LETTER = /[A-Za-z]/
+const HAS_DIGIT = /\d/
+const HAS_SPECIAL = new RegExp(`[${SPECIAL}]`)
+const USERNAME_REGEX = /^[A-Za-z0-9]{4,20}$/
+
+function validateUsername(username) {
+  if (!username) return '아이디를 입력해 주세요.'
+  if (!USERNAME_REGEX.test(username)) return '아이디는 영문과 숫자로 구성된 4~20자여야 해요.'
+  return ''
+}
+
+function validatePassword(password) {
+  if (!password) return '비밀번호를 입력해 주세요.'
+  if (password.length < 8 || password.length > 30) return '비밀번호는 8~30자여야 해요.'
+  if (!ALLOWED_ONLY.test(password)) return '영문, 숫자, 특수문자만 사용할 수 있어요. (공백, 한글 불가)'
+  if (!HAS_LETTER.test(password) || !HAS_DIGIT.test(password) || !HAS_SPECIAL.test(password)) {
+    return '영문, 숫자, 특수문자를 각각 1개 이상 포함해 주세요.'
+  }
+  return ''
+}
 
 const initialForm = {
   username: '',
@@ -32,9 +55,12 @@ export default function SignUpPage() {
     if (loading) return;
 
     const nextErrors = {}
-    if (!form.username.trim()) nextErrors.username = '아이디를 입력해 주세요.';
+    const username = form.username.trim().toLowerCase();
+    const usernameError = validateUsername(username);
+    if (usernameError) nextErrors.username = usernameError;
     if (form.nickname.trim().length < 2) nextErrors.nickname = '닉네임을 2자 이상 입력해 주세요.'
-    if (form.password.length < 8) nextErrors.password = '비밀번호는 8자 이상이어야 해요.'
+    const passwordError = validatePassword(form.password);
+    if (passwordError) nextErrors.password = passwordError;
     if (form.password !== form.passwordConfirm) {
       nextErrors.passwordConfirm = '비밀번호가 일치하지 않아요.'
     }
@@ -48,7 +74,7 @@ export default function SignUpPage() {
     setSubmitError('');
     try {
       await signUp({
-        username: form.username.trim(),
+        username,
         nickname: form.nickname.trim(),
         password: form.password,
       });
@@ -77,7 +103,7 @@ export default function SignUpPage() {
           name="username"
           value={form.username}
           onChange={update}
-          placeholder="로그인에 사용할 아이디"
+          placeholder="영문, 숫자 4~20자"
           autoComplete="username"
           error={errors.username}
         />
@@ -96,7 +122,7 @@ export default function SignUpPage() {
           type="password"
           value={form.password}
           onChange={update}
-          placeholder="8자 이상 입력해 주세요"
+          placeholder="영문, 숫자, 특수문자 포함 8~30자"
           autoComplete="new-password"
           error={errors.password}
         />
@@ -129,9 +155,13 @@ export default function SignUpPage() {
             {errors.agreed}
           </small>
         )}
-
-        <button className="auth-primary-button" type="submit">
-          회원가입
+        {submitError && (
+          <div className="auth-error" role="alert">
+        {submitError}
+          </div>
+          )}
+        <button className="auth-primary-button" type="submit" disabled={loading}>
+          {loading ? '가입 중...' : '회원가입'}
         </button>
       </form>
     </AuthLayout>
