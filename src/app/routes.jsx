@@ -1,6 +1,5 @@
 import { createBrowserRouter } from 'react-router'
-import { LoginPage, SignUpPage } from '../auth';
-import AppLayout from './AppLayout'
+import { LoginPage, SignUpPage } from '../auth';import AppLayout from './AppLayout'
 import DiaryPage from '../diary'
 import ExplorePage from '../explore'
 import HomePage from '../home'
