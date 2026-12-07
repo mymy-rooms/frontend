@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AuthField from './AuthField'
 import AuthLayout from './AuthLayout'
+import { signUp } from '../api/AuthApi'
 import './auth.css'
 
 const initialForm = {
+  username: '',
   nickname: '',
-  email: '',
   password: '',
   passwordConfirm: '',
   agreed: false,
@@ -16,22 +17,23 @@ export default function SignUpPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
+  const [submitError, setSubmitError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const update = (event) => {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
     setErrors((current) => ({ ...current, [name]: '' }))
+    setSubmitError('');
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
+    if (loading) return;
 
     const nextErrors = {}
+    if (!form.username.trim()) nextErrors.username = '아이디를 입력해 주세요.';
     if (form.nickname.trim().length < 2) nextErrors.nickname = '닉네임을 2자 이상 입력해 주세요.'
-    if (!form.email.trim()) nextErrors.email = '이메일을 입력해 주세요.'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      nextErrors.email = '올바른 이메일 형식이 아니에요.'
-    }
     if (form.password.length < 8) nextErrors.password = '비밀번호는 8자 이상이어야 해요.'
     if (form.password !== form.passwordConfirm) {
       nextErrors.passwordConfirm = '비밀번호가 일치하지 않아요.'
@@ -42,8 +44,20 @@ export default function SignUpPage() {
       setErrors(nextErrors)
       return
     }
-
-    navigate('/login', { replace: true, state: { signupComplete: true } })
+    setLoading(true);
+    setSubmitError('');
+    try {
+      await signUp({
+        username: form.username.trim(),
+        nickname: form.nickname.trim(),
+        password: form.password,
+      });
+      navigate('/login', { replace: true, state: { signupComplete: true } });
+    } catch (e) {
+      setSubmitError(e.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -59,6 +73,15 @@ export default function SignUpPage() {
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <AuthField
+          label="아이디"
+          name="username"
+          value={form.username}
+          onChange={update}
+          placeholder="로그인에 사용할 아이디"
+          autoComplete="username"
+          error={errors.username}
+        />
+        <AuthField
           label="닉네임"
           name="nickname"
           value={form.nickname}
@@ -66,16 +89,6 @@ export default function SignUpPage() {
           placeholder="앱에서 사용할 이름"
           autoComplete="nickname"
           error={errors.nickname}
-        />
-        <AuthField
-          label="이메일"
-          name="email"
-          type="email"
-          value={form.email}
-          onChange={update}
-          placeholder="name@example.com"
-          autoComplete="email"
-          error={errors.email}
         />
         <AuthField
           label="비밀번호"
