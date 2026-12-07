@@ -1,8 +1,8 @@
-import { useState } from "react";
-import Icon from "../common/Icon";
+import { useState } from 'react'
+import Icon from './Icon'
 
 export default function DiaryDetail({ diary, onClose, onEdit, onDelete }) {
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   return (
     <div
@@ -11,24 +11,14 @@ export default function DiaryDetail({ diary, onClose, onEdit, onDelete }) {
       aria-modal="true"
       aria-label={`${diary.roomName} 상세 기록`}
     >
-      <button
-        className="diary-modal__backdrop"
-        type="button"
-        aria-label="닫기"
-        onClick={onClose}
-      />
+      <button className="diary-modal__backdrop" type="button" aria-label="닫기" onClick={onClose} />
       <article className="diary-sheet diary-detail">
         <div className="diary-detail__heading">
           <div>
-            <p>{diary.storeName || "매장 미입력"}</p>
+            <p>{diary.storeName || '매장 미입력'}</p>
             <h2>{diary.roomName}</h2>
           </div>
-          <button
-            type="button"
-            className="diary-icon-button"
-            onClick={onClose}
-            aria-label="닫기"
-          >
+          <button type="button" className="diary-icon-button" onClick={onClose} aria-label="닫기">
             <Icon name="close" />
           </button>
         </div>
@@ -38,13 +28,13 @@ export default function DiaryDetail({ diary, onClose, onEdit, onDelete }) {
             <small>평점</small>
             <strong>
               <Icon name="star" className="diary-detail__star" />
-              {diary.score?.toFixed(1) ?? "-"}
+              {diary.score?.toFixed(1) ?? '-'}
             </strong>
           </div>
           <div>
             <small>공포도</small>
             <strong>
-              {diary.scary?.toFixed(1) ?? "-"}
+              {diary.scary?.toFixed(1) ?? '-'}
               <i>/ 5</i>
             </strong>
           </div>
@@ -59,7 +49,7 @@ export default function DiaryDetail({ diary, onClose, onEdit, onDelete }) {
 
         <div className="diary-detail__section diary-detail__memo">
           <small>메모</small>
-          <p>{diary.memo || "아직 남긴 메모가 없어요."}</p>
+          <p>{diary.memo || '아직 남긴 메모가 없어요.'}</p>
         </div>
 
         {confirmDelete ? (
@@ -88,5 +78,5 @@ export default function DiaryDetail({ diary, onClose, onEdit, onDelete }) {
         )}
       </article>
     </div>
-  );
+  )
 }
