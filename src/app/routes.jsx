@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router'
-import AppLayout from './AppLayout'
+import { LoginPage, SignUpPage } from '../auth';import AppLayout from './AppLayout'
 import DiaryPage from '../diary'
 import ExplorePage from '../explore'
 import HomePage from '../home'
@@ -7,6 +7,8 @@ import MyPage from '../my'
 import NotFoundPage from '../pages/NotFoundPage'
 
 export const router = createBrowserRouter([
+  { path: '/login', Component: LoginPage },
+  { path: '/signup', Component: SignUpPage },
   {
     path: '/',
     Component: AppLayout,
