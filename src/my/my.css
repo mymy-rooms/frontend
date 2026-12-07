@@ -1,0 +1,165 @@
+.profile-card {
+  margin-top: 30px;
+  padding: 24px;
+  border: 1px solid rgb(0 0 0 / 4%);
+  border-radius: 28px;
+  background: white;
+  box-shadow: 0 10px 36px rgb(17 24 39 / 6%);
+}
+
+.profile-card__user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-card__user > span {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: #18181b;
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.profile-card h2,
+.profile-card p {
+  margin: 0;
+}
+
+.profile-card h2 {
+  font-size: 20px;
+  letter-spacing: -.03em;
+}
+
+.profile-card p {
+  margin-top: 5px;
+  color: #71717a;
+  font-size: 12px;
+}
+
+.profile-card > button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px;
+  border: 0;
+  border-radius: 16px;
+  background: #f4f4f5;
+  color: #52525b;
+  font-weight: 700;
+}
+
+.stats-card {
+  display: grid;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgb(0 0 0 / 4%);
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 8px 30px rgb(17 24 39 / 5%);
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.stats-card div {
+  padding: 12px;
+  text-align: center;
+}
+
+.stats-card strong,
+.stats-card span {
+  display: block;
+}
+
+.stats-card strong {
+  font-size: 20px;
+}
+
+.stats-card span {
+  margin-top: 4px;
+  color: #a1a1aa;
+  font-size: 10px;
+}
+
+.menu-card {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 4%);
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 8px 30px rgb(17 24 39 / 5%);
+}
+
+.menu-card button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border: 0;
+  border-top: 1px solid #f4f4f5;
+  background: white;
+  color: #18181b;
+  text-align: left;
+}
+
+.menu-card button:first-child {
+  border-top: 0;
+}
+
+.menu-card button > span {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.menu-card strong {
+  flex: 1;
+  font-size: 14px;
+}
+
+.menu-card small {
+  color: #a1a1aa;
+}
+
+.favorite-card {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: 24px;
+  background: #e4e4e7;
+}
+
+.favorite-card > small {
+  color: #71717a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.favorite-card .tags span {
+  background: white;
+}
+
+.favorite-card .tags span:first-child {
+  background: #18181b;
+  color: white;
+}
+
+.app-version {
+  margin: 28px 0 0;
+  color: #a1a1aa;
+  font-size: 10px;
+  text-align: center;
+}
+
+
+.favorite-card {
+  margin-bottom: 4px;
+}

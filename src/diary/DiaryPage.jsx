@@ -1,60 +1,53 @@
-import { useMemo, useState } from "react";
-import DiaryCard from "../diary/DiaryCard";
-import DiaryDetail from "../diary/DiaryDetail";
-import DiaryForm from "../diary/DiaryForm";
-import Icon from "../common/Icon";
-import { sampleDiaries } from "../common/data";
-import "../diary/diary.css";
+import { useMemo, useState } from 'react'
+import DiaryCard from './DiaryCard'
+import DiaryDetail from './DiaryDetail'
+import DiaryForm from './DiaryForm'
+import Icon from './Icon'
+import { sampleDiaries } from './data'
+import './diary.css'
 
 export default function DiaryPage() {
-  const [diaries, setDiaries] = useState(sampleDiaries);
-  const [selectedDiary, setSelectedDiary] = useState(null);
-  const [editingDiary, setEditingDiary] = useState(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [diaries, setDiaries] = useState(sampleDiaries)
+  const [selectedDiary, setSelectedDiary] = useState(null)
+  const [editingDiary, setEditingDiary] = useState(null)
+  const [isFormOpen, setIsFormOpen] = useState(false)
 
   const averageScore = useMemo(() => {
-    if (!diaries.length) return "0.0";
-    const total = diaries.reduce(
-      (sum, diary) => sum + Number(diary.score || 0),
-      0,
-    );
-    return (total / diaries.length).toFixed(1);
-  }, [diaries]);
+    if (!diaries.length) return '0.0'
+    const total = diaries.reduce((sum, diary) => sum + Number(diary.score || 0), 0)
+    return (total / diaries.length).toFixed(1)
+  }, [diaries])
 
   const openCreateForm = () => {
-    setEditingDiary(null);
-    setIsFormOpen(true);
-  };
+    setEditingDiary(null)
+    setIsFormOpen(true)
+  }
 
   const openEditForm = (diary) => {
-    setSelectedDiary(null);
-    setEditingDiary(diary);
-    setIsFormOpen(true);
-  };
+    setSelectedDiary(null)
+    setEditingDiary(diary)
+    setIsFormOpen(true)
+  }
 
   const saveDiary = (form) => {
     if (editingDiary) {
       setDiaries((current) =>
         current.map((diary) =>
-          diary.diaryId === editingDiary.diaryId
-            ? { ...form, diaryId: diary.diaryId }
-            : diary,
+          diary.diaryId === editingDiary.diaryId ? { ...form, diaryId: diary.diaryId } : diary,
         ),
-      );
+      )
     } else {
-      setDiaries((current) => [{ ...form, diaryId: Date.now() }, ...current]);
+      setDiaries((current) => [{ ...form, diaryId: Date.now() }, ...current])
     }
 
-    setIsFormOpen(false);
-    setEditingDiary(null);
-  };
+    setIsFormOpen(false)
+    setEditingDiary(null)
+  }
 
   const deleteDiary = (diaryId) => {
-    setDiaries((current) =>
-      current.filter((diary) => diary.diaryId !== diaryId),
-    );
-    setSelectedDiary(null);
-  };
+    setDiaries((current) => current.filter((diary) => diary.diaryId !== diaryId))
+    setSelectedDiary(null)
+  }
 
   return (
     <main className="diary-page">
@@ -99,11 +92,7 @@ export default function DiaryPage() {
         <section className="diary-list" aria-live="polite">
           {diaries.length ? (
             diaries.map((diary) => (
-              <DiaryCard
-                key={diary.diaryId}
-                diary={diary}
-                onClick={setSelectedDiary}
-              />
+              <DiaryCard key={diary.diaryId} diary={diary} onClick={setSelectedDiary} />
             ))
           ) : (
             <div className="diary-empty">
@@ -136,12 +125,8 @@ export default function DiaryPage() {
       )}
 
       {isFormOpen && (
-        <DiaryForm
-          diary={editingDiary}
-          onClose={() => setIsFormOpen(false)}
-          onSubmit={saveDiary}
-        />
+        <DiaryForm diary={editingDiary} onClose={() => setIsFormOpen(false)} onSubmit={saveDiary} />
       )}
     </main>
-  );
+  )
 }

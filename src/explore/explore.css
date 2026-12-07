@@ -1,0 +1,86 @@
+.app-search {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 0 16px;
+  border: 1px solid rgb(0 0 0 / 4%);
+  border-radius: 20px;
+  background: white;
+  color: #a1a1aa;
+  box-shadow: 0 8px 30px rgb(17 24 39 / 5%);
+}
+
+.app-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.segmented-control {
+  display: grid;
+  margin-top: 18px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #e4e4e7;
+  grid-template-columns: 1fr 1fr;
+}
+
+.segmented-control button {
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #71717a;
+  font-weight: 700;
+}
+
+.segmented-control button.active {
+  background: white;
+  color: #18181b;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+}
+
+.small-primary {
+  padding: 9px 13px;
+  border-radius: 12px !important;
+  background: #18181b !important;
+  color: white !important;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.small-primary:disabled {
+  background: #f4f4f5 !important;
+  color: #a1a1aa !important;
+}
+
+.empty-box {
+  margin-top: 14px;
+  padding: 40px;
+  border: 1px dashed #d4d4d8;
+  border-radius: 22px;
+  color: #a1a1aa;
+  font-size: 13px;
+  text-align: center;
+}
+
+
+.explore-card {
+  min-height: 192px;
+}
+
+.explore-card::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 7px;
+  height: 7px;
+  border-top: 1.5px solid #d4d4d8;
+  border-right: 1.5px solid #d4d4d8;
+  transform: rotate(45deg);
+}

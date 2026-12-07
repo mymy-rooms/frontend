@@ -1,5 +1,5 @@
 .diary-page {
-  --diary-bg: #ffffff;
+  --diary-bg: #f5f5f4;
   --diary-panel: #fff;
   --diary-ink: #18181b;
   --diary-muted: #71717a;
@@ -9,8 +9,8 @@
   background: var(--diary-bg);
   color: var(--diary-ink);
   font-family:
-    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
-    "Noto Sans KR", "Segoe UI", sans-serif;
+    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR',
+    'Segoe UI', sans-serif;
 }
 
 .diary-page *,

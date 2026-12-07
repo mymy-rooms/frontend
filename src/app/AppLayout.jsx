@@ -1,5 +1,5 @@
-import { Outlet } from "react-router";
-import BottomNavigation from "../components/BottomNavigation";
+import { Outlet } from 'react-router'
+import BottomNavigation from '../components/BottomNavigation'
 
 export default function AppLayout() {
   return (
@@ -7,5 +7,5 @@ export default function AppLayout() {
       <Outlet />
       <BottomNavigation />
     </div>
-  );
+  )
 }

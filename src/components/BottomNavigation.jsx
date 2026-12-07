@@ -1,12 +1,12 @@
-import { NavLink } from "react-router";
-import Icon from "../common/Icon";
+import { NavLink } from 'react-router'
+import Icon from '../diary/Icon'
 
 const navItems = [
-  { label: "홈", icon: "home", to: "/" },
-  { label: "기록", icon: "book", to: "/diary" },
-  { label: "둘러보기", icon: "search", to: "/explore" },
-  { label: "마이", icon: "user", to: "/my" },
-];
+  { label: '홈', icon: 'home', to: '/' },
+  { label: '기록', icon: 'book', to: '/diary' },
+  { label: '둘러보기', icon: 'search', to: '/explore' },
+  { label: '마이', icon: 'user', to: '/my' },
+]
 
 export default function BottomNavigation() {
   return (
@@ -16,8 +16,8 @@ export default function BottomNavigation() {
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === "/"}
-            className={({ isActive }) => (isActive ? "active" : "")}
+            end={item.to === '/'}
+            className={({ isActive }) => (isActive ? 'active' : '')}
           >
             <span className="bottom-nav__icon">
               <Icon name={item.icon} />
@@ -27,5 +27,5 @@ export default function BottomNavigation() {
         ))}
       </div>
     </nav>
-  );
+  )
 }
