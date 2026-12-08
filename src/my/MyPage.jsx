@@ -29,7 +29,7 @@ export default function MyPage() {
       icon: "archive",
       label: "내 기록 보관함",
       value: counts.diaries,
-      to: "/diary",
+      to: "/archive",
     },
     {
       icon: "users",
@@ -37,8 +37,8 @@ export default function MyPage() {
       value: counts.friends,
       to: "/explore?tab=friends",
     },
-    { icon: "heart", label: "위시리스트", value: counts.wishes, to: "/" },
-    { icon: "settings", label: "앱 설정", value: "" },
+    { icon: "heart", label: "위시리스트", value: counts.wishes, to: "/wish" },
+    { icon: "settings", label: "앱 설정", value: "", to: "/my" },
   ];
   const [status, setStatus] = useState("loading");
   const load = useCallback(() => {
@@ -46,6 +46,7 @@ export default function MyPage() {
     return Promise.all([getMe(), getDiaries(), getFriends(), getWishes()])
       .then(([m, d, f, w]) => {
         setMe(m);
+        const rated = d.filter((x) => x.score != null);
         setCounts({
           diaries: d.length,
           friends: f.length,

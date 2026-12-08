@@ -5,6 +5,7 @@ const paths = {
       <path d="M3 3.5h18v4H3zM9 12h6" />
     </>
   ),
+  back: <path d="m15 5-7 7 7 7" />,
   book: (
     <>
       <path d="M5 4.5h10a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3v-12Z" />
@@ -25,7 +26,9 @@ const paths = {
       <path d="M10 21h4" />
     </>
   ),
-  heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />,
+  heart: (
+    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+  ),
   more: (
     <>
       <circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" />
@@ -46,7 +49,9 @@ const paths = {
       <path d="m16 16 4 4" />
     </>
   ),
-  star: <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />,
+  star: (
+    <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />
+  ),
   settings: (
     <>
       <circle cx="12" cy="12" r="3" />
@@ -65,9 +70,9 @@ const paths = {
       <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
     </>
   ),
-}
+};
 
-export default function Icon({ name, className = '' }) {
+export default function Icon({ name, className = "" }) {
   return (
     <svg
       aria-hidden="true"
@@ -81,5 +86,5 @@ export default function Icon({ name, className = '' }) {
     >
       {paths[name]}
     </svg>
-  )
+  );
 }

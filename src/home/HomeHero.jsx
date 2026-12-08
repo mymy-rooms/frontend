@@ -1,11 +1,12 @@
 import { Link } from "react-router";
+import { dateOf } from "../diary/date";
 import Icon from "../diary/Icon";
 
 export default function HomeHero({ diaries = [] }) {
   const now = new Date();
   const thisMonth = diaries.filter((d) => {
-    if (!d.createdAt) return false;
-    const date = new Date(d.createdAt);
+    if (!dateOf(d)) return false;
+    const date = new Date(dateOf(d));
     return (
       date.getFullYear() === now.getFullYear() &&
       date.getMonth() === now.getMonth()

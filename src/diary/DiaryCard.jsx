@@ -1,3 +1,4 @@
+import { formatDate } from "./date";
 import Icon from "./Icon";
 
 function Score({ type, label, value }) {
@@ -25,7 +26,10 @@ export default function DiaryCard({ diary, onClick }) {
         <span className="diary-card__top">
           <span className="diary-card__titles">
             <strong>{diary.roomName}</strong>
-            <small>{diary.storeName || "매장 미입력"}</small>
+            <small>
+              {diary.storeName || "매장 미입력"}
+              {diary.playedAt && ` · ${formatDate(diary.playedAt)}`}
+            </small>
           </span>
           <Icon name="chevron" className="diary-card__chevron" />
         </span>

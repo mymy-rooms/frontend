@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import ExploreSearch from "./ExploreSearch";
 import FriendRow from "./FriendRow";
 import RoomResultCard from "./RoomResultCard";
+import RoomForm from "./RoomForm";
 import {
   acceptRequest,
   deleteFriend,
@@ -21,7 +22,6 @@ export default function ExplorePage() {
   const [received, setReceived] = useState([]);
   const [sent, setSent] = useState([]);
   const [error, setError] = useState("");
-  const [searched, setSearched] = useState(false);
   const [rooms, setRooms] = useState([]);
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState(
@@ -29,6 +29,7 @@ export default function ExplorePage() {
   );
   const [search, setSearch] = useState({ keyword: "", results: [], error: "" });
   const loadSeq = useRef(0);
+  const [isRoomFormOpen, setIsRoomFormOpen] = useState(false);
 
   const loadFriends = useCallback(async () => {
     const seq = ++loadSeq.current;
@@ -47,15 +48,21 @@ export default function ExplorePage() {
     }
   }, []);
 
+  const loadRooms = useCallback(async () => {
+    try {
+      setRooms(await getRooms());
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadRooms();
+  }, [loadRooms]);
+
   useEffect(() => {
     loadFriends();
   }, [loadFriends]);
-
-  useEffect(() => {
-    getRooms()
-      .then(setRooms)
-      .catch((e) => setError(e.message));
-  }, []);
 
   useEffect(() => {
     if (tab !== "friends") return;
@@ -168,7 +175,16 @@ export default function ExplorePage() {
       )}
 
       {tab === "rooms" ? (
-        <RoomResults rooms={roomResults} />
+        <>
+          <button
+            type="button"
+            className="room-add-button"
+            onClick={() => setIsRoomFormOpen(true)}
+          >
+            + 테마 추가
+          </button>
+          <RoomResults rooms={roomResults} />
+        </>
       ) : (
         <FriendResults
           friends={friendResults}
@@ -180,6 +196,15 @@ export default function ExplorePage() {
           onReject={handleReject}
           onRequest={handleRequest}
           onCancel={handleCancel}
+        />
+      )}
+      {isRoomFormOpen && (
+        <RoomForm
+          onClose={() => setIsRoomFormOpen(false)}
+          onSaved={async () => {
+            await loadRooms();
+            setIsRoomFormOpen(false);
+          }}
         />
       )}
     </main>
