@@ -1,53 +1,105 @@
-import { useMemo, useState } from 'react'
-import DiaryCard from './DiaryCard'
-import DiaryDetail from './DiaryDetail'
-import DiaryForm from './DiaryForm'
-import Icon from './Icon'
-import { sampleDiaries } from './data'
-import './diary.css'
+import { useCallback, useEffect, useMemo, useState } from "react";
+import DiaryCard from "./DiaryCard";
+import DiaryDetail from "./DiaryDetail";
+import DiaryForm from "./DiaryForm";
+import Icon from "./Icon";
+import {
+  createDiary,
+  deleteDiary,
+  getDiaries,
+  updateDiary,
+} from "../api/diaryApi";
+import "./diary.css";
 
 export default function DiaryPage() {
-  const [diaries, setDiaries] = useState(sampleDiaries)
-  const [selectedDiary, setSelectedDiary] = useState(null)
-  const [editingDiary, setEditingDiary] = useState(null)
-  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [diaries, setDiaries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [selectedDiary, setSelectedDiary] = useState(null);
+  const [editingDiary, setEditingDiary] = useState(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
+  const loadDiaries = useCallback(async () => {
+    setLoadError("");
+    try {
+      setDiaries(await getDiaries());
+    } catch (e) {
+      setLoadError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDiaries();
+  }, [loadDiaries]);
+
+  useEffect(() => {
+    let ignore = false;
+    getDiaries()
+      .then((data) => {
+        if (!ignore) setDiaries(data);
+      })
+      .catch((e) => {
+        if (!ignore) setLoadError(e.message);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
   const averageScore = useMemo(() => {
-    if (!diaries.length) return '0.0'
-    const total = diaries.reduce((sum, diary) => sum + Number(diary.score || 0), 0)
-    return (total / diaries.length).toFixed(1)
-  }, [diaries])
+    const rated = diaries.filter((d) => d.score != null);
+    if (!rated.length) return "0.0";
+    const total = rated.reduce(
+      (sum, diary) => sum + Number(diary.score || 0),
+      0,
+    );
+    return (total / rated.length).toFixed(1);
+  }, [diaries]);
 
   const openCreateForm = () => {
-    setEditingDiary(null)
-    setIsFormOpen(true)
-  }
+    setEditingDiary(null);
+    setIsFormOpen(true);
+  };
 
   const openEditForm = (diary) => {
-    setSelectedDiary(null)
-    setEditingDiary(diary)
-    setIsFormOpen(true)
-  }
+    setSelectedDiary(null);
+    setEditingDiary(diary);
+    setIsFormOpen(true);
+  };
 
-  const saveDiary = (form) => {
+  const handleSave = async (form) => {
     if (editingDiary) {
-      setDiaries((current) =>
-        current.map((diary) =>
-          diary.diaryId === editingDiary.diaryId ? { ...form, diaryId: diary.diaryId } : diary,
+      const updated = await updateDiary(editingDiary.diaryId, form);
+      setDiaries((curr) =>
+        curr.map((diary) =>
+          diary.diaryId === updated.diaryId ? updated : diary,
         ),
-      )
+      );
     } else {
-      setDiaries((current) => [{ ...form, diaryId: Date.now() }, ...current])
+      const created = await createDiary(form);
+      setDiaries((curr) => [created, ...curr]);
+      if (loadError) {
+        await loadDiaries();
+        return (
+          <button type="button" onClick={loadDiaries}>
+            다시 불러오기
+          </button>
+        );
+      }
     }
+    setIsFormOpen(false);
+    setEditingDiary(null);
+  };
 
-    setIsFormOpen(false)
-    setEditingDiary(null)
-  }
-
-  const deleteDiary = (diaryId) => {
-    setDiaries((current) => current.filter((diary) => diary.diaryId !== diaryId))
-    setSelectedDiary(null)
-  }
+  const handleDelete = async (diaryId) => {
+    await deleteDiary(diaryId);
+    setDiaries((curr) => curr.filter((diary) => diary.diaryId !== diaryId));
+    setSelectedDiary((cur) => (cur?.diaryId === diaryId ? null : cur));
+  };
 
   return (
     <main className="diary-page">
@@ -90,9 +142,22 @@ export default function DiaryPage() {
         </div>
 
         <section className="diary-list" aria-live="polite">
-          {diaries.length ? (
+          {loading ? (
+            <div className="diary-empty">
+              <p>불러오는 중...</p>
+            </div>
+          ) : loadError ? (
+            <div className="diary-empty">
+              <strong>기록을 불러오지 못했어요</strong>
+              <p>{loadError}</p>
+            </div>
+          ) : diaries.length ? (
             diaries.map((diary) => (
-              <DiaryCard key={diary.diaryId} diary={diary} onClick={setSelectedDiary} />
+              <DiaryCard
+                key={diary.diaryId}
+                diary={diary}
+                onClick={setSelectedDiary}
+              />
             ))
           ) : (
             <div className="diary-empty">
@@ -110,6 +175,7 @@ export default function DiaryPage() {
         type="button"
         className="diary-fab"
         onClick={openCreateForm}
+        disabled={loading}
         aria-label="새 기록 작성"
       >
         <Icon name="plus" />
@@ -120,13 +186,17 @@ export default function DiaryPage() {
           diary={selectedDiary}
           onClose={() => setSelectedDiary(null)}
           onEdit={openEditForm}
-          onDelete={deleteDiary}
+          onDelete={handleDelete}
         />
       )}
 
       {isFormOpen && (
-        <DiaryForm diary={editingDiary} onClose={() => setIsFormOpen(false)} onSubmit={saveDiary} />
+        <DiaryForm
+          diary={editingDiary}
+          onClose={() => setIsFormOpen(false)}
+          onSubmit={handleSave}
+        />
       )}
     </main>
-  )
+  );
 }

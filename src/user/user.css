@@ -251,3 +251,16 @@
     border-radius: 26px;
   }
 }
+
+.auth-error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #c0392b;
+  font-size: 14px;
+}
+
+.auth-primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

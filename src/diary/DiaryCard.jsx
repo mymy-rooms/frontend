@@ -1,9 +1,9 @@
-import Icon from './Icon'
+import Icon from "./Icon";
 
 function Score({ type, label, value }) {
   return (
     <span className="diary-card__score">
-      {type === 'star' ? (
+      {type === "star" ? (
         <Icon name="star" className="diary-card__star" />
       ) : (
         <span className="diary-card__scary" aria-hidden="true">
@@ -11,12 +11,13 @@ function Score({ type, label, value }) {
         </span>
       )}
       <span className="sr-only">{label}</span>
-      {value?.toFixed(1) ?? '-'}
+      {value?.toFixed(1) ?? "-"}
     </span>
-  )
+  );
 }
 
 export default function DiaryCard({ diary, onClick }) {
+  const withText = diary.companions?.map((c) => c.name).join(", ");
   return (
     <button type="button" className="diary-card" onClick={() => onClick(diary)}>
       <span className="diary-card__thumb">{diary.roomName.slice(0, 1)}</span>
@@ -24,16 +25,18 @@ export default function DiaryCard({ diary, onClick }) {
         <span className="diary-card__top">
           <span className="diary-card__titles">
             <strong>{diary.roomName}</strong>
-            <small>{diary.storeName || '매장 미입력'}</small>
+            <small>{diary.storeName || "매장 미입력"}</small>
           </span>
           <Icon name="chevron" className="diary-card__chevron" />
         </span>
         <span className="diary-card__bottom">
           <Score type="star" label="평점" value={diary.score} />
           <Score type="scary" label="공포도" value={diary.scary} />
-          {diary.withs && <small className="diary-card__with">with {diary.withs}</small>}
+          {withText && (
+            <small className="diary-card__with">with {withText}</small>
+          )}
         </span>
       </span>
     </button>
-  )
+  );
 }

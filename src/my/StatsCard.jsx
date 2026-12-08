@@ -8,5 +8,5 @@ export default function StatsCard({ stats }) {
         </div>
       ))}
     </section>
-  )
+  );
 }

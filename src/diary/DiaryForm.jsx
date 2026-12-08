@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { emptyDiary } from './data'
-import Icon from './Icon'
+import { useState } from "react";
+import { emptyDiary } from "./data";
+import CompanionPicker from "./CompanionPicker";
+import Icon from "./Icon";
 
 function Field({ label, required, children }) {
   return (
@@ -11,39 +12,71 @@ function Field({ label, required, children }) {
       </span>
       {children}
     </label>
-  )
+  );
 }
 
 export default function DiaryForm({ diary, onClose, onSubmit }) {
-  const [form, setForm] = useState(diary ? { ...diary } : { ...emptyDiary })
+  const [form, setForm] = useState({
+    ...emptyDiary,
+    ...diary,
+    companions: diary?.companions ?? [],
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const update = (key, value) => {
-    setForm((current) => ({ ...current, [key]: value }))
-  }
+    setForm((current) => ({ ...current, [key]: value }));
+    setSubmitError("");
+  };
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    if (!form.roomName.trim()) return
-
-    onSubmit({
-      ...form,
-      roomName: form.roomName.trim(),
-      storeName: form.storeName.trim(),
-      withs: form.withs.trim(),
-      memo: form.memo.trim(),
-    })
-  }
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (submitting || !form.roomName.trim()) return;
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      await onSubmit({
+        roomName: form.roomName.trim(),
+        storeName: (form.storeName ?? "").trim(),
+        companions: form.companions.map((c) => ({
+          friendUserId: c.friendUserId ?? null,
+          name: c.name,
+        })),
+        score: form.score,
+        scary: form.scary,
+        memo: (form.memo ?? "").trim(),
+      });
+    } catch (e) {
+      setSubmitError(e.message);
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <div className="diary-modal" role="dialog" aria-modal="true" aria-label="방탈출 기록 작성">
-      <button className="diary-modal__backdrop" type="button" aria-label="닫기" onClick={onClose} />
+    <div
+      className="diary-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="방탈출 기록 작성"
+    >
+      <button
+        className="diary-modal__backdrop"
+        type="button"
+        aria-label="닫기"
+        onClick={onClose}
+      />
       <section className="diary-sheet diary-form">
         <header className="diary-sheet__header">
           <div>
-            <p>{diary ? '기록 다시 보기' : '오늘의 탈출'}</p>
-            <h2>{diary ? '기록 수정' : '새 기록'}</h2>
+            <p>{diary ? "기록 다시 보기" : "오늘의 탈출"}</p>
+            <h2>{diary ? "기록 수정" : "새 기록"}</h2>
           </div>
-          <button type="button" className="diary-icon-button" onClick={onClose} aria-label="닫기">
+          <button
+            type="button"
+            className="diary-icon-button"
+            onClick={onClose}
+            aria-label="닫기"
+          >
             <Icon name="close" />
           </button>
         </header>
@@ -54,7 +87,7 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
               required
               maxLength="80"
               value={form.roomName}
-              onChange={(event) => update('roomName', event.target.value)}
+              onChange={(event) => update("roomName", event.target.value)}
               placeholder="테마 이름을 입력해 주세요"
             />
           </Field>
@@ -63,17 +96,14 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
             <Field label="매장">
               <input
                 value={form.storeName}
-                onChange={(event) => update('storeName', event.target.value)}
+                onChange={(event) => update("storeName", event.target.value)}
                 placeholder="매장 이름"
               />
             </Field>
-            <Field label="함께한 사람">
-              <input
-                value={form.withs}
-                onChange={(event) => update('withs', event.target.value)}
-                placeholder="친구, 동료 등"
-              />
-            </Field>
+            <CompanionPicker
+              value={form.companions}
+              onChange={(next) => update("companions", next)}
+            />
           </div>
 
           <div className="diary-form__columns diary-form__ratings">
@@ -89,7 +119,9 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
                 max="5"
                 step="0.5"
                 value={form.score}
-                onChange={(event) => update('score', Number(event.target.value))}
+                onChange={(event) =>
+                  update("score", Number(event.target.value))
+                }
               />
             </label>
             <label className="diary-range">
@@ -104,7 +136,9 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
                 max="5"
                 step="0.5"
                 value={form.scary}
-                onChange={(event) => update('scary', Number(event.target.value))}
+                onChange={(event) =>
+                  update("scary", Number(event.target.value))
+                }
               />
             </label>
           </div>
@@ -113,16 +147,24 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
             <textarea
               rows="5"
               value={form.memo}
-              onChange={(event) => update('memo', event.target.value)}
+              onChange={(event) => update("memo", event.target.value)}
               placeholder="기억하고 싶은 순간, 힌트 수, 탈출 여부 등을 자유롭게 적어보세요."
             />
           </Field>
-
-          <button className="diary-primary-button" type="submit" disabled={!form.roomName.trim()}>
-            {diary ? '수정 완료' : '기록 저장'}
+          {submitError && (
+            <div className="auth-error" role="alert">
+              {submitError}
+            </div>
+          )}
+          <button
+            className="diary-primary-button"
+            type="submit"
+            disabled={!form.roomName.trim() || submitting}
+          >
+            {submitting ? "저장 중..." : diary ? "수정 완료" : "기록 저장"}
           </button>
         </form>
       </section>
     </div>
-  )
+  );
 }
