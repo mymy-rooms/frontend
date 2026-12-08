@@ -20,7 +20,6 @@ export default function ExplorePage() {
   const [friends, setFriends] = useState([]);
   const [received, setReceived] = useState([]);
   const [sent, setSent] = useState([]);
-  const [searchResults, setSearchResults] = useState([]);
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
   const [rooms, setRooms] = useState([]);
@@ -66,7 +65,6 @@ export default function ExplorePage() {
       return;
     }
     let ignore = false;
-    setSearched(false);
     const timer = setTimeout(async () => {
       try {
         const results = await searchByNickname(keyword);
@@ -175,8 +173,7 @@ export default function ExplorePage() {
         <FriendResults
           friends={friendResults}
           received={received}
-          searchResults={searchResults}
-          searched={searched}
+          search={search}
           query={query}
           relationOf={relationOf}
           onAccept={handleAccept}
@@ -211,18 +208,18 @@ function RoomResults({ rooms: roomResults }) {
 function FriendResults({
   friends,
   received,
-  searchResults,
+  search,
   query,
   relationOf,
   onAccept,
   onReject,
   onRequest,
   onCancel,
-  searched,
 }) {
-  const visible = searchResults.filter(
-    (u) => relationOf(u.userId).type !== "friend",
-  );
+  const done = search.keyword === query.trim();
+  const visible = done
+    ? search.results.filter((u) => relationOf(u.userId).type !== "friend")
+    : [];
 
   return (
     <>
@@ -288,15 +285,13 @@ function FriendResults({
                     )}
                   </FriendRow>
                 );
-              })}{" "}
-              : done && search.error ? (
-              <div className="empty-box" role="alert">
-                {search.error}
-              </div>
-              ) : done ? (<div className="empty-box">검색 결과가 없어요.</div>
-              ): null
+              })}
             </div>
-          ) : searched ? (
+          ) : done && search.error ? (
+            <div className="empty-box" role="alert">
+              {search.error}
+            </div>
+          ) : done ? (
             <div className="empty-box">검색 결과가 없어요.</div>
           ) : null}
         </section>
