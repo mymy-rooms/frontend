@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Icon from "../diary/Icon";
 import MyMenu from "./MyMenu";
 import ProfileCard from "./ProfileCard";
 import StatsCard from "./StatsCard";
-import { favoriteCategories, menuItems, profile, stats } from "./data";
+import { favoriteCategories } from "./data";
 import "./my.css";
 import { getDiaries } from "../api/diaryApi";
 import { getFriends } from "../api/friendApi";
@@ -37,17 +37,15 @@ export default function MyPage() {
       value: counts.friends,
       to: "/explore?tab=friends",
     },
-    { icon: "heart", label: "위시리스트", value: counts.wishes, to: "/wishes" },
+    { icon: "heart", label: "위시리스트", value: counts.wishes, to: "/" },
     { icon: "settings", label: "앱 설정", value: "" },
   ];
-
-  useEffect(() => {
-    let ignore = false;
-    Promise.all([getMe(), getDiaries(), getFriends(), getWishes()])
+  const [status, setStatus] = useState("loading");
+  const load = useCallback(() => {
+    setStatus("loading");
+    return Promise.all([getMe(), getDiaries(), getFriends(), getWishes()])
       .then(([m, d, f, w]) => {
-        if (ignore) return;
         setMe(m);
-        const rated = d.filter((x) => x.score != null);
         setCounts({
           diaries: d.length,
           friends: f.length,
@@ -58,12 +56,14 @@ export default function MyPage() {
               ).toFixed(1)
             : "-",
         });
+        setStatus("ready");
       })
-      .catch(() => {});
-    return () => {
-      ignore = true;
-    };
+      .catch(() => setStatus("error"));
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   return (
     <main className="app-page">
@@ -79,8 +79,12 @@ export default function MyPage() {
       </header>
 
       <ProfileCard profile={{ nickname: me?.nickname ?? "" }} />
-      <StatsCard stats={statItems} />
-
+      {status === "error" && (
+        <div className="empty-box" role="alert">
+          정보를 불러오지 못했어요.
+        </div>
+      )}
+      {status === "ready" && <StatsCard stats={statItems} />}
       <section className="page-section">
         <div className="section-heading">
           <small>나의 공간</small>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useSearchParams } from "react-router";
 import ExploreSearch from "./ExploreSearch";
 import FriendRow from "./FriendRow";
@@ -28,19 +28,23 @@ export default function ExplorePage() {
   const [tab, setTab] = useState(
     searchParams.get("tab") === "friends" ? "friends" : "rooms",
   );
+  const [search, setSearch] = useState({ keyword: "", results: [], error: "" });
+  const loadSeq = useRef(0);
 
   const loadFriends = useCallback(async () => {
+    const seq = ++loadSeq.current;
     try {
       const [f, r, s] = await Promise.all([
         getFriends(),
         getReceivedRequests(),
         getSentRequests(),
       ]);
+      if (seq !== loadSeq.current) return;
       setFriends(f);
       setReceived(r);
       setSent(s);
     } catch (e) {
-      setError(e.message);
+      if (seq === loadSeq.current) setError(e.message);
     }
   }, []);
 
@@ -58,20 +62,17 @@ export default function ExplorePage() {
     if (tab !== "friends") return;
     const keyword = query.trim();
     if (!keyword) {
-      setSearchResults([]);
-      setSearched(false);
+      setSearch({ keyword: "", results: [], error: "" });
       return;
     }
     let ignore = false;
     setSearched(false);
     const timer = setTimeout(async () => {
       try {
-        const result = await searchByNickname(keyword);
-        if (!ignore) setSearchResults(result);
+        const results = await searchByNickname(keyword);
+        if (!ignore) setSearch({ keyword, results, error: "" });
       } catch {
-        if (!ignore) setSearchResults([]);
-      } finally {
-        if (!ignore) setSearched(true);
+        if (!ignore) setSearch({ keyword, results: [], error: e.message });
       }
     }, 300);
     return () => {
@@ -120,6 +121,11 @@ export default function ExplorePage() {
       setError(e.message);
     }
   };
+
+  const done = search.keyword === query.trim();
+  const visible = done
+    ? search.results.filter((u) => relationOf(u.userId).type !== "friend")
+    : [];
 
   const handleAccept = (friendId) => run(() => acceptRequest(friendId));
 
@@ -282,7 +288,13 @@ function FriendResults({
                     )}
                   </FriendRow>
                 );
-              })}
+              })}{" "}
+              : done && search.error ? (
+              <div className="empty-box" role="alert">
+                {search.error}
+              </div>
+              ) : done ? (<div className="empty-box">검색 결과가 없어요.</div>
+              ): null
             </div>
           ) : searched ? (
             <div className="empty-box">검색 결과가 없어요.</div>

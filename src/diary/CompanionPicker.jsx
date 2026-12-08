@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { getFriends } from "../api/friendApi";
 
 export default function CompanionPicker({ value, onChange }) {
@@ -7,6 +7,7 @@ export default function CompanionPicker({ value, onChange }) {
   const [friends, setFriends] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const inputId = useId();
 
   const addCustom = () => {
     const name = text.trim();
@@ -53,7 +54,7 @@ export default function CompanionPicker({ value, onChange }) {
 
   return (
     <div className="diary-field companion-picker">
-      <span>함께한 사람</span>
+      <label htmlFor={inputId}>함께한 사람</label>
 
       {value.length > 0 && (
         <ul className="companion-chips">
@@ -77,6 +78,7 @@ export default function CompanionPicker({ value, onChange }) {
 
       <div className="companion-input">
         <input
+          id={inputId}
           value={text}
           maxLength={50}
           onChange={(e) => setText(e.target.value)}

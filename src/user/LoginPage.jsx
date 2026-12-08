@@ -91,12 +91,6 @@ export default function LoginPage() {
           autoComplete="current-password"
           error={errors.password}
         />
-        {submitError && (
-          <div className="auth-error" role="alert">
-            {submitError}
-          </div>
-        )}
-
         <div className="auth-form__options">
           <label className="auth-checkbox">
             <input type="checkbox" />

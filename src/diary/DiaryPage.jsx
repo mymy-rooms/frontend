@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import DiaryCard from "./DiaryCard";
 import DiaryDetail from "./DiaryDetail";
 import DiaryForm from "./DiaryForm";
@@ -18,6 +18,21 @@ export default function DiaryPage() {
   const [selectedDiary, setSelectedDiary] = useState(null);
   const [editingDiary, setEditingDiary] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+
+  const loadDiaries = useCallback(async () => {
+    setLoadError("");
+    try {
+      setDiaries(await getDiaries());
+    } catch (e) {
+      setLoadError(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDiaries();
+  }, [loadDiaries]);
 
   useEffect(() => {
     let ignore = false;
@@ -67,6 +82,14 @@ export default function DiaryPage() {
     } else {
       const created = await createDiary(form);
       setDiaries((curr) => [created, ...curr]);
+      if (loadError) {
+        await loadDiaries();
+        return (
+          <button type="button" onClick={loadDiaries}>
+            다시 불러오기
+          </button>
+        );
+      }
     }
     setIsFormOpen(false);
     setEditingDiary(null);
@@ -75,7 +98,7 @@ export default function DiaryPage() {
   const handleDelete = async (diaryId) => {
     await deleteDiary(diaryId);
     setDiaries((curr) => curr.filter((diary) => diary.diaryId !== diaryId));
-    setSelectedDiary(null);
+    setSelectedDiary((cur) => (cur?.diaryId === diaryId ? null : cur));
   };
 
   return (
@@ -152,6 +175,7 @@ export default function DiaryPage() {
         type="button"
         className="diary-fab"
         onClick={openCreateForm}
+        disabled={loading}
         aria-label="새 기록 작성"
       >
         <Icon name="plus" />

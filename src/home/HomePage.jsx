@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import Icon from "../diary/Icon";
 import HomeHero from "./HomeHero";
@@ -15,9 +15,12 @@ export default function HomePage() {
   const [diaries, setDiaries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const wishSeq = useRef(0);
 
   const loadWishes = useCallback(async () => {
-    setWishes(await getWishes());
+    const seq = ++wishSeq.current;
+    const data = await getWishes();
+    if (seq === wishSeq.current) setWishes(data);
   }, []);
 
   useEffect(() => {
@@ -52,9 +55,14 @@ export default function HomePage() {
     try {
       if (wishedIds.has(roomId)) await deleteWish(roomId);
       else await createWish(roomId);
-      await loadWishes();
     } catch (e) {
       setError(e.message);
+      return;
+    }
+    try {
+      await loadWishes();
+    } catch (e) {
+      setError(`위시 목록을 새로고침하지 못했어요. ${e.message}`);
     }
   };
 

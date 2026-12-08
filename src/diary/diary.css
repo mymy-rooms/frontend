@@ -750,7 +750,7 @@
   }
 }
 
-.companion-picker > span {
+.companion-picker > label {
   display: block;
   margin-bottom: 8px;
   color: #3f3f46;

@@ -34,11 +34,6 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
     if (submitting || !form.roomName.trim()) return;
     setSubmitting(true);
     setSubmitError("");
-    const names = form.withs
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
     try {
       await onSubmit({
         roomName: form.roomName.trim(),
