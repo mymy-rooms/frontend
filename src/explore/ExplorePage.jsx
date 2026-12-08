@@ -1,46 +1,133 @@
-import { useMemo, useState } from 'react'
-import ExploreSearch from './ExploreSearch'
-import FriendRow from './FriendRow'
-import RoomResultCard from './RoomResultCard'
-import { friends as initialFriends, receivedRequests, rooms } from './data'
-import './explore.css'
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import ExploreSearch from "./ExploreSearch";
+import FriendRow from "./FriendRow";
+import RoomResultCard from "./RoomResultCard";
+import {
+  acceptRequest,
+  deleteFriend,
+  getFriends,
+  getReceivedRequests,
+  getSentRequests,
+  sentFriendRequest,
+} from "../api/friendApi";
+import { getRooms } from "../api/roomApi";
+import "./explore.css";
+import { searchByNickname } from "../api/userApi";
 
 export default function ExplorePage() {
-  const [tab, setTab] = useState('rooms')
-  const [query, setQuery] = useState('')
-  const [friends, setFriends] = useState(initialFriends)
-  const [requests, setRequests] = useState(receivedRequests)
+  const [query, setQuery] = useState("");
+  const [friends, setFriends] = useState([]);
+  const [received, setReceived] = useState([]);
+  const [sent, setSent] = useState([]);
+  const [searchResults, setSearchResults] = useState([]);
+  const [error, setError] = useState("");
+  const [searched, setSearched] = useState(false);
+  const [rooms, setRooms] = useState([]);
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(
+    searchParams.get("tab") === "friends" ? "friends" : "rooms",
+  );
 
-  const results = useMemo(() => {
-    const keyword = query.trim().toLowerCase()
-    const source = tab === 'rooms' ? rooms : friends
-    if (!keyword) return source
-    return source.filter((item) =>
-      tab === 'rooms'
-        ? `${item.roomName} ${item.storeName} ${item.categories.join(' ')}`
-            .toLowerCase()
-            .includes(keyword)
-        : item.nickname.toLowerCase().includes(keyword),
-    )
-  }, [friends, query, tab])
+  const loadFriends = useCallback(async () => {
+    try {
+      const [f, r, s] = await Promise.all([
+        getFriends(),
+        getReceivedRequests(),
+        getSentRequests(),
+      ]);
+      setFriends(f);
+      setReceived(r);
+      setSent(s);
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFriends();
+  }, [loadFriends]);
+
+  useEffect(() => {
+    getRooms()
+      .then(setRooms)
+      .catch((e) => setError(e.message));
+  }, []);
+
+  useEffect(() => {
+    if (tab !== "friends") return;
+    const keyword = query.trim();
+    if (!keyword) {
+      setSearchResults([]);
+      setSearched(false);
+      return;
+    }
+    let ignore = false;
+    setSearched(false);
+    const timer = setTimeout(async () => {
+      try {
+        const result = await searchByNickname(keyword);
+        if (!ignore) setSearchResults(result);
+      } catch {
+        if (!ignore) setSearchResults([]);
+      } finally {
+        if (!ignore) setSearched(true);
+      }
+    }, 300);
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [query, tab]);
+
+  const roomResults = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    if (!keyword) return rooms;
+    return rooms.filter((item) =>
+      `${item.roomName} ${item.storeName} ${item.categories?.map((c) => c.name).join(" ") ?? ""}`
+        .toLowerCase()
+        .includes(keyword),
+    );
+  }, [rooms, query]);
+
+  const friendResults = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    if (!keyword) return friends;
+    return friends.filter((f) => f.nickname.toLowerCase().includes(keyword));
+  }, [friends, query]);
+
+  const relationOf = (userId) => {
+    if (friends.some((f) => f.userId === userId)) return { type: "friend" };
+    const s = sent.find((f) => f.userId === userId);
+    if (s) return { type: "pending", friendId: s.friendId };
+    const r = received.find((f) => f.userId === userId);
+    if (r) return { type: "received", friendId: r.friendId };
+    return { type: "none" };
+  };
 
   const changeTab = (nextTab) => {
-    setTab(nextTab)
-    setQuery('')
-  }
+    setTab(nextTab);
+    setQuery("");
+    setError("");
+  };
 
-  const accept = (request) => {
-    setRequests((current) => current.filter((item) => item.friendId !== request.friendId))
-    setFriends((current) => [{ ...request, status: 'friend' }, ...current])
-  }
+  const run = async (action) => {
+    setError("");
+    try {
+      await action();
+      await loadFriends();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
 
-  const requestFriend = (userId) => {
-    setFriends((current) =>
-      current.map((friend) =>
-        friend.userId === userId ? { ...friend, status: 'pending' } : friend,
-      ),
-    )
-  }
+  const handleAccept = (friendId) => run(() => acceptRequest(friendId));
+
+  const handleRequest = (userId) => run(() => sentFriendRequest(userId));
+
+  const handleCancel = (friendId) => run(() => deleteFriend(friendId));
+
+  const handleReject = (friendId) => run(() => deleteFriend(friendId));
 
   return (
     <main className="app-page">
@@ -57,33 +144,43 @@ export default function ExplorePage() {
       <div className="segmented-control">
         <button
           type="button"
-          className={tab === 'rooms' ? 'active' : ''}
-          onClick={() => changeTab('rooms')}
+          className={tab === "rooms" ? "active" : ""}
+          onClick={() => changeTab("rooms")}
         >
           테마
         </button>
         <button
           type="button"
-          className={tab === 'friends' ? 'active' : ''}
-          onClick={() => changeTab('friends')}
+          className={tab === "friends" ? "active" : ""}
+          onClick={() => changeTab("friends")}
         >
           친구
         </button>
       </div>
+      {error && (
+        <div className="empty-box" role="alert">
+          {error}
+        </div>
+      )}
 
-      {tab === 'rooms' ? (
-        <RoomResults rooms={results} />
+      {tab === "rooms" ? (
+        <RoomResults rooms={roomResults} />
       ) : (
         <FriendResults
-          friends={results}
-          requests={requests}
+          friends={friendResults}
+          received={received}
+          searchResults={searchResults}
+          searched={searched}
           query={query}
-          onAccept={accept}
-          onRequest={requestFriend}
+          relationOf={relationOf}
+          onAccept={handleAccept}
+          onReject={handleReject}
+          onRequest={handleRequest}
+          onCancel={handleCancel}
         />
       )}
     </main>
-  )
+  );
 }
 
 function RoomResults({ rooms: roomResults }) {
@@ -98,54 +195,119 @@ function RoomResults({ rooms: roomResults }) {
           <RoomResultCard key={room.roomId} room={room} />
         ))}
       </div>
-      {!roomResults.length && <div className="empty-box">검색 결과가 없어요.</div>}
+      {!roomResults.length && (
+        <div className="empty-box">검색 결과가 없어요.</div>
+      )}
     </section>
-  )
+  );
 }
 
-function FriendResults({ friends, requests, query, onAccept, onRequest }) {
+function FriendResults({
+  friends,
+  received,
+  searchResults,
+  query,
+  relationOf,
+  onAccept,
+  onReject,
+  onRequest,
+  onCancel,
+  searched,
+}) {
+  const visible = searchResults.filter(
+    (u) => relationOf(u.userId).type !== "friend",
+  );
+
   return (
     <>
-      {!!requests.length && !query && (
+      {!!received.length && !query && (
         <section className="page-section compact">
           <div className="section-heading">
             <h2>받은 친구 신청</h2>
-            <span>{requests.length}명</span>
+            <span>{received.length}명</span>
           </div>
           <div className="simple-list">
-            {requests.map((friend) => (
-              <FriendRow key={friend.friendId} friend={friend}>
-                <button type="button" className="small-primary" onClick={() => onAccept(friend)}>
+            {received.map((req) => (
+              <FriendRow key={req.friendId} friend={req}>
+                <button
+                  type="button"
+                  className="small-primary"
+                  onClick={() => onAccept(req.friendId)}
+                >
                   수락
+                </button>
+                <button type="button" onClick={() => onReject(req.friendId)}>
+                  거절
                 </button>
               </FriendRow>
             ))}
           </div>
         </section>
       )}
+
+      {query && (
+        <section className="page-section compact">
+          <div className="section-heading">
+            <h2>검색 결과</h2>
+          </div>
+          {visible.length ? (
+            <div className="simple-list">
+              {visible.map((user) => {
+                const rel = relationOf(user.userId);
+                return (
+                  <FriendRow key={user.userId} friend={user}>
+                    {rel.type === "received" ? (
+                      <button
+                        type="button"
+                        className="small-primary"
+                        onClick={() => onAccept(rel.friendId)}
+                      >
+                        수락
+                      </button>
+                    ) : rel.type === "pending" ? (
+                      <button
+                        type="button"
+                        onClick={() => onCancel(rel.friendId)}
+                      >
+                        신청 취소
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="small-primary"
+                        onClick={() => onRequest(user.userId)}
+                      >
+                        친구 추가
+                      </button>
+                    )}
+                  </FriendRow>
+                );
+              })}
+            </div>
+          ) : searched ? (
+            <div className="empty-box">검색 결과가 없어요.</div>
+          ) : null}
+        </section>
+      )}
+
       <section className="page-section compact">
         <div className="section-heading">
-          <h2>{query ? '검색 결과' : '추천 친구'}</h2>
+          <h2>내 친구</h2>
+          <span>{friends.length}명</span>
         </div>
         <div className="simple-list">
           {friends.map((friend) => (
-            <FriendRow key={friend.userId} friend={friend}>
-              <button
-                type="button"
-                className="small-primary"
-                disabled={friend.status !== 'none'}
-                onClick={() => onRequest(friend.userId)}
-              >
-                {friend.status === 'friend'
-                  ? '친구'
-                  : friend.status === 'pending'
-                    ? '신청됨'
-                    : '친구 추가'}
-              </button>
-            </FriendRow>
+            <FriendRow key={friend.friendId} friend={friend} />
           ))}
         </div>
+        {!friends.length && (
+          <div className="empty-box">
+            {query
+              ? "일치하는 친구가 없어요."
+              : "아직 친구가 없어요. 닉네임으로 검색해보세요."}
+          </div>
+        )}
       </section>
     </>
-  )
+  );
 }

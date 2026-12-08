@@ -9,8 +9,8 @@
   background: var(--diary-bg);
   color: var(--diary-ink);
   font-family:
-    -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR',
-    'Segoe UI', sans-serif;
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+    "Noto Sans KR", "Segoe UI", sans-serif;
 }
 
 .diary-page *,
@@ -748,4 +748,152 @@
   .diary-card__with {
     display: none;
   }
+}
+
+.companion-picker > span {
+  display: block;
+  margin-bottom: 8px;
+  color: #3f3f46;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.companion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.companion-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: var(--diary-soft);
+  color: #3f3f46;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.companion-chip.is-friend {
+  background: var(--diary-ink);
+  color: white;
+}
+
+.companion-chip button {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0.55;
+  transition:
+    opacity 160ms ease,
+    background 160ms ease;
+}
+
+.companion-chip button:hover {
+  background: rgb(0 0 0 / 8%);
+  opacity: 1;
+}
+
+.companion-chip.is-friend button:hover {
+  background: rgb(255 255 255 / 20%);
+}
+
+.companion-input {
+  display: flex;
+  gap: 8px;
+}
+
+.companion-input input {
+  min-width: 0;
+  flex: 1;
+}
+
+.companion-input button {
+  flex: 0 0 auto;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--diary-ink);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 160ms ease;
+}
+
+.companion-input button:hover:not(:disabled) {
+  background: #27272a;
+}
+
+.companion-input button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.companion-toggle {
+  margin-top: 10px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--diary-muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 160ms ease;
+}
+
+.companion-toggle:hover {
+  color: var(--diary-ink);
+}
+
+.companion-friends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #fafafa;
+}
+
+.companion-friends p {
+  margin: 0;
+  color: var(--diary-muted);
+  font-size: 13px;
+}
+
+.companion-friends button {
+  padding: 8px 14px;
+  border: 1px solid #e4e4e7;
+  border-radius: 999px;
+  background: white;
+  color: #3f3f46;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.companion-friends button:hover:not(:disabled) {
+  border-color: #a1a1aa;
+}
+
+.companion-friends button:disabled {
+  background: var(--diary-soft);
+  color: #a1a1aa;
+  cursor: default;
 }

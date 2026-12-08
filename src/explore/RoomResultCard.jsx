@@ -5,10 +5,10 @@ export default function RoomResultCard({ room }) {
       <small>{room.storeName}</small>
       <h3>{room.roomName}</h3>
       <div className="tags">
-        {room.categories.map((category) => (
-          <span key={category}>{category}</span>
+        {room.categories?.map((category) => (
+          <span key={category.categoryId}>{category.name}</span>
         ))}
       </div>
     </article>
-  )
+  );
 }

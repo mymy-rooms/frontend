@@ -1,22 +1,62 @@
-import { useState } from 'react'
-import { Link } from 'react-router'
-import Icon from '../diary/Icon'
-import HomeHero from './HomeHero'
-import RoomCard from './RoomCard'
-import WishRow from './WishRow'
-import { rooms as initialRooms } from './data'
-import './home.css'
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
+import Icon from "../diary/Icon";
+import HomeHero from "./HomeHero";
+import RoomCard from "./RoomCard";
+import WishRow from "./WishRow";
+import { getRooms } from "../api/roomApi";
+import { createWish, deleteWish, getWishes } from "../api/wishApi";
+import { getDiaries } from "../api/diaryApi";
+import "./home.css";
 
 export default function HomePage() {
-  const [rooms, setRooms] = useState(initialRooms)
+  const [rooms, setRooms] = useState([]);
+  const [wishes, setWishes] = useState([]);
+  const [diaries, setDiaries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const toggleWish = (roomId) => {
-    setRooms((current) =>
-      current.map((room) => (room.roomId === roomId ? { ...room, wished: !room.wished } : room)),
-    )
-  }
+  const loadWishes = useCallback(async () => {
+    setWishes(await getWishes());
+  }, []);
 
-  const wishes = rooms.filter((room) => room.wished)
+  useEffect(() => {
+    let ignore = false;
+    Promise.all([getRooms(), getWishes(), getDiaries()])
+      .then(([r, w, d]) => {
+        if (ignore) return;
+        setRooms(r);
+        setWishes(w);
+        setDiaries(d);
+      })
+      .catch((e) => !ignore && setError(e.message))
+      .finally(() => !ignore && setLoading(false));
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  const wishedIds = useMemo(
+    () => new Set(wishes.map((w) => w.roomId)),
+    [wishes],
+  );
+
+  const roomsWithWish = useMemo(
+    () =>
+      rooms.map((room) => ({ ...room, wished: wishedIds.has(room.roomId) })),
+    [rooms, wishedIds],
+  );
+
+  const toggleWish = async (roomId) => {
+    setError("");
+    try {
+      if (wishedIds.has(roomId)) await deleteWish(roomId);
+      else await createWish(roomId);
+      await loadWishes();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
 
   return (
     <main className="app-page">
@@ -34,8 +74,13 @@ export default function HomePage() {
           <Icon name="bell" />
         </button>
       </header>
+      {error && (
+        <div className="empty-box" role="alert">
+          {error}
+        </div>
+      )}
 
-      <HomeHero />
+      <HomeHero diaries={diaries} />
 
       <section className="page-section">
         <div className="section-heading">
@@ -45,11 +90,19 @@ export default function HomePage() {
           </div>
           <Link to="/explore">전체 보기</Link>
         </div>
-        <div className="room-grid">
-          {rooms.slice(0, 2).map((room) => (
-            <RoomCard key={room.roomId} room={room} onToggleWish={toggleWish} />
-          ))}
-        </div>
+        {loading ? (
+          <div className="empty-box">불러오는 중...</div>
+        ) : (
+          <div className="room-grid">
+            {roomsWithWish.slice(0, 2).map((room) => (
+              <RoomCard
+                key={room.roomId}
+                room={room}
+                onToggleWish={toggleWish}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="page-section">
@@ -58,11 +111,11 @@ export default function HomePage() {
           <span>{wishes.length}개</span>
         </div>
         <div className="simple-list">
-          {wishes.map((room) => (
-            <WishRow key={room.roomId} room={room} onRemove={toggleWish} />
+          {wishes.map((wish) => (
+            <WishRow key={wish.wishId} room={wish} onRemove={toggleWish} />
           ))}
         </div>
       </section>
     </main>
-  )
+  );
 }

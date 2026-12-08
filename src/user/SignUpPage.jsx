@@ -1,90 +1,98 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import AuthField from './AuthField'
-import AuthLayout from './AuthLayout'
-import { signUp } from '../api/authApi'
-import './auth.css'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import AuthField from "./AuthField";
+import AuthLayout from "./AuthLayout";
+import { signUp } from "../api/userApi";
+import "./user.css";
 
-const SPECIAL = `!@#$%^&*()_+\\-=\\[\\]{};':",.<>/?\\\\|\`~`
-const ALLOWED_ONLY = new RegExp(`^[A-Za-z\\d${SPECIAL}]+$`)
-const HAS_LETTER = /[A-Za-z]/
-const HAS_DIGIT = /\d/
-const HAS_SPECIAL = new RegExp(`[${SPECIAL}]`)
-const USERNAME_REGEX = /^[A-Za-z0-9]{4,20}$/
+const SPECIAL = `!@#$%^&*()_+\\-=\\[\\]{};':",.<>/?\\\\|\`~`;
+const ALLOWED_ONLY = new RegExp(`^[A-Za-z\\d${SPECIAL}]+$`);
+const HAS_LETTER = /[A-Za-z]/;
+const HAS_DIGIT = /\d/;
+const HAS_SPECIAL = new RegExp(`[${SPECIAL}]`);
+const USERNAME_REGEX = /^[A-Za-z0-9]{4,20}$/;
 
 function validateUsername(username) {
-  if (!username) return '아이디를 입력해 주세요.'
-  if (!USERNAME_REGEX.test(username)) return '아이디는 영문과 숫자로 구성된 4~20자여야 해요.'
-  return ''
+  if (!username) return "아이디를 입력해 주세요.";
+  if (!USERNAME_REGEX.test(username))
+    return "아이디는 영문과 숫자로 구성된 4~20자여야 해요.";
+  return "";
 }
 
 function validatePassword(password) {
-  if (!password) return '비밀번호를 입력해 주세요.'
-  if (password.length < 8 || password.length > 30) return '비밀번호는 8~30자여야 해요.'
-  if (!ALLOWED_ONLY.test(password)) return '영문, 숫자, 특수문자만 사용할 수 있어요. (공백, 한글 불가)'
-  if (!HAS_LETTER.test(password) || !HAS_DIGIT.test(password) || !HAS_SPECIAL.test(password)) {
-    return '영문, 숫자, 특수문자를 각각 1개 이상 포함해 주세요.'
+  if (!password) return "비밀번호를 입력해 주세요.";
+  if (password.length < 8 || password.length > 30)
+    return "비밀번호는 8~30자여야 해요.";
+  if (!ALLOWED_ONLY.test(password))
+    return "영문, 숫자, 특수문자만 사용할 수 있어요. (공백, 한글 불가)";
+  if (
+    !HAS_LETTER.test(password) ||
+    !HAS_DIGIT.test(password) ||
+    !HAS_SPECIAL.test(password)
+  ) {
+    return "영문, 숫자, 특수문자를 각각 1개 이상 포함해 주세요.";
   }
-  return ''
+  return "";
 }
 
 const initialForm = {
-  username: '',
-  nickname: '',
-  password: '',
-  passwordConfirm: '',
+  username: "",
+  nickname: "",
+  password: "",
+  passwordConfirm: "",
   agreed: false,
-}
+};
 
 export default function SignUpPage() {
-  const navigate = useNavigate()
-  const [form, setForm] = useState(initialForm)
-  const [errors, setErrors] = useState({})
-  const [submitError, setSubmitError] = useState('');
+  const navigate = useNavigate();
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const update = (event) => {
-    const { name, value } = event.target
-    setForm((current) => ({ ...current, [name]: value }))
-    setErrors((current) => ({ ...current, [name]: '' }))
-    setSubmitError('');
-  }
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    setErrors((current) => ({ ...current, [name]: "" }));
+    setSubmitError("");
+  };
 
   const handleSubmit = async (event) => {
-    event.preventDefault()
+    event.preventDefault();
     if (loading) return;
 
-    const nextErrors = {}
+    const nextErrors = {};
     const username = form.username.trim().toLowerCase();
     const usernameError = validateUsername(username);
     if (usernameError) nextErrors.username = usernameError;
-    if (form.nickname.trim().length < 2) nextErrors.nickname = '닉네임을 2자 이상 입력해 주세요.'
+    if (form.nickname.trim().length < 2)
+      nextErrors.nickname = "닉네임을 2자 이상 입력해 주세요.";
     const passwordError = validatePassword(form.password);
     if (passwordError) nextErrors.password = passwordError;
     if (form.password !== form.passwordConfirm) {
-      nextErrors.passwordConfirm = '비밀번호가 일치하지 않아요.'
+      nextErrors.passwordConfirm = "비밀번호가 일치하지 않아요.";
     }
-    if (!form.agreed) nextErrors.agreed = '필수 약관에 동의해 주세요.'
+    if (!form.agreed) nextErrors.agreed = "필수 약관에 동의해 주세요.";
 
     if (Object.keys(nextErrors).length) {
-      setErrors(nextErrors)
-      return
+      setErrors(nextErrors);
+      return;
     }
     setLoading(true);
-    setSubmitError('');
+    setSubmitError("");
     try {
       await signUp({
         username,
         nickname: form.nickname.trim(),
         password: form.password,
       });
-      navigate('/login', { replace: true, state: { signupComplete: true } });
+      navigate("/login", { replace: true, state: { signupComplete: true } });
     } catch (e) {
       setSubmitError(e.message);
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   return (
     <AuthLayout
@@ -137,13 +145,16 @@ export default function SignUpPage() {
           error={errors.passwordConfirm}
         />
 
-        <label className={`auth-terms ${errors.agreed ? 'has-error' : ''}`}>
+        <label className={`auth-terms ${errors.agreed ? "has-error" : ""}`}>
           <input
             type="checkbox"
             checked={form.agreed}
             onChange={(event) => {
-              setForm((current) => ({ ...current, agreed: event.target.checked }))
-              setErrors((current) => ({ ...current, agreed: '' }))
+              setForm((current) => ({
+                ...current,
+                agreed: event.target.checked,
+              }));
+              setErrors((current) => ({ ...current, agreed: "" }));
             }}
           />
           <span>
@@ -157,13 +168,17 @@ export default function SignUpPage() {
         )}
         {submitError && (
           <div className="auth-error" role="alert">
-        {submitError}
+            {submitError}
           </div>
-          )}
-        <button className="auth-primary-button" type="submit" disabled={loading}>
-          {loading ? '가입 중...' : '회원가입'}
+        )}
+        <button
+          className="auth-primary-button"
+          type="submit"
+          disabled={loading}
+        >
+          {loading ? "가입 중..." : "회원가입"}
         </button>
       </form>
     </AuthLayout>
-  )
+  );
 }

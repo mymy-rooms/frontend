@@ -1,23 +1,24 @@
-import { createBrowserRouter } from 'react-router'
-import { LoginPage, SignUpPage } from '../auth';import AppLayout from './AppLayout'
-import DiaryPage from '../diary'
-import ExplorePage from '../explore'
-import HomePage from '../home'
-import MyPage from '../my'
-import NotFoundPage from '../pages/NotFoundPage'
+import { createBrowserRouter } from "react-router";
+import { LoginPage, SignUpPage } from "../user";
+import AppLayout from "./AppLayout";
+import DiaryPage from "../diary";
+import ExplorePage from "../explore";
+import HomePage from "../home";
+import MyPage from "../my";
+import NotFoundPage from "../pages/NotFoundPage";
 
 export const router = createBrowserRouter([
-  { path: '/login', Component: LoginPage },
-  { path: '/signup', Component: SignUpPage },
+  { path: "/login", Component: LoginPage },
+  { path: "/signup", Component: SignUpPage },
   {
-    path: '/',
+    path: "/",
     Component: AppLayout,
     children: [
       { index: true, Component: HomePage },
-      { path: 'diary', Component: DiaryPage },
-      { path: 'explore', Component: ExplorePage },
-      { path: 'my', Component: MyPage },
-      { path: '*', Component: NotFoundPage },
+      { path: "diary", Component: DiaryPage },
+      { path: "explore", Component: ExplorePage },
+      { path: "my", Component: MyPage },
+      { path: "*", Component: NotFoundPage },
     ],
   },
-])
+]);
