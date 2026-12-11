@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { emptyDiary } from "./data";
+import { useState, useRef } from "react";
+import { todayStr } from "./date";
 import CompanionPicker from "./CompanionPicker";
 import Icon from "./Icon";
 
@@ -15,11 +15,20 @@ function Field({ label, required, children }) {
   );
 }
 
-export default function DiaryForm({ diary, onClose, onSubmit }) {
+export default function DiaryForm({ diary, prefill, onClose, onSubmit }) {
+  const DEFAULTS = {
+    roomName: "",
+    storeName: "",
+    memo: "",
+    score: 0,
+    scary: 0,
+  };
   const [form, setForm] = useState({
-    ...emptyDiary,
+    ...DEFAULTS,
+    ...prefill,
     ...diary,
     companions: diary?.companions ?? [],
+    playedAt: diary?.playedAt ?? diary?.createdAt?.slice(0, 10) ?? todayStr(),
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -28,6 +37,8 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
     setForm((current) => ({ ...current, [key]: value }));
     setSubmitError("");
   };
+
+  const initialPlayedAt = useRef(form.playedAt).current;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -38,6 +49,9 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
       await onSubmit({
         roomName: form.roomName.trim(),
         storeName: (form.storeName ?? "").trim(),
+        ...(diary && form.playedAt === initialPlayedAt
+          ? {}
+          : { playedAt: form.playedAt }),
         companions: form.companions.map((c) => ({
           friendUserId: c.friendUserId ?? null,
           name: c.name,
@@ -91,7 +105,15 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
               placeholder="테마 이름을 입력해 주세요"
             />
           </Field>
-
+          <Field label="방탈출 날짜" required>
+            <input
+              type="date"
+              required
+              max={todayStr()}
+              value={form.playedAt}
+              onChange={(event) => update("playedAt", event.target.value)}
+            />
+          </Field>
           <div className="diary-form__columns">
             <Field label="매장">
               <input
@@ -159,7 +181,7 @@ export default function DiaryForm({ diary, onClose, onSubmit }) {
           <button
             className="diary-primary-button"
             type="submit"
-            disabled={!form.roomName.trim() || submitting}
+            disabled={!form.roomName.trim() || !form.playedAt || submitting}
           >
             {submitting ? "저장 중..." : diary ? "수정 완료" : "기록 저장"}
           </button>

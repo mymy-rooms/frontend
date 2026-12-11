@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { formatDate } from "./date";
 import Icon from "./Icon";
 
 export default function DiaryDetail({ diary, onClose, onEdit, onDelete }) {
@@ -35,7 +36,10 @@ export default function DiaryDetail({ diary, onClose, onEdit, onDelete }) {
       <article className="diary-sheet diary-detail">
         <div className="diary-detail__heading">
           <div>
-            <p>{diary.storeName || "매장 미입력"}</p>
+            <p>
+              {diary.storeName || "매장 미입력"}
+              {diary.playedAt && ` · ${formatDate(diary.playedAt)}`}
+            </p>
             <h2>{diary.roomName}</h2>
           </div>
           <button
@@ -76,36 +80,41 @@ export default function DiaryDetail({ diary, onClose, onEdit, onDelete }) {
           <small>메모</small>
           <p>{diary.memo || "아직 남긴 메모가 없어요."}</p>
         </div>
-
-        {confirmDelete ? (
-          <div className="diary-delete">
-            <strong>이 기록을 삭제할까요?</strong>
-            <p>삭제한 기록은 되돌릴 수 없어요.</p>
-            {deleteError && <p role="alert">{deleteError}</p>}
-            <div>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                disabled={deleting}
-              >
-                취소
+        {onEdit &&
+          onDelete &&
+          (confirmDelete ? (
+            <div className="diary-delete">
+              <strong>이 기록을 삭제할까요?</strong>
+              <p>삭제한 기록은 되돌릴 수 없어요.</p>
+              {deleteError && <p role="alert">{deleteError}</p>}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={deleting}
+                >
+                  취소
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                >
+                  {deleting ? "삭제 중..." : "삭제"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="diary-detail__actions">
+              <button type="button" onClick={() => setConfirmDelete(true)}>
+                삭제
               </button>
-              <button type="button" onClick={handleDelete} disabled={deleting}>
-                {deleting ? "삭제 중..." : "삭제"}
+              <button type="button" onClick={() => onEdit(diary)}>
+                <Icon name="pencil" />
+                수정하기
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="diary-detail__actions">
-            <button type="button" onClick={() => setConfirmDelete(true)}>
-              삭제
-            </button>
-            <button type="button" onClick={() => onEdit(diary)}>
-              <Icon name="pencil" />
-              수정하기
-            </button>
-          </div>
-        )}
+          ))}
       </article>
     </div>
   );

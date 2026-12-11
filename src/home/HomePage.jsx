@@ -70,7 +70,6 @@ export default function HomePage() {
     <main className="app-page">
       <header className="app-header">
         <div>
-          <small>Room note</small>
           <h1>
             오늘은 어디로
             <br />
