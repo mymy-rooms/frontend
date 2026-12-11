@@ -5,7 +5,6 @@ import { getDiaries } from "../api/diaryApi";
 import DiaryCard from "../diary/DiaryCard";
 import DiaryDetail from "../diary/DiaryDetail";
 import { dateOf } from "../diary/date";
-import "../diary/diary.css";
 import "./archive.css";
 
 const monthLabel = (key) => {
@@ -79,15 +78,15 @@ export default function ArchivePage() {
           type="button"
           className="back-button"
           aria-label="돌아가기"
-          onClick={() => navigate("/my")}
+          onClick={() => navigate(-1)}
         >
           <Icon name="back" />
         </button>
-        <header className="diary-header">
+        <header className="app-header">
           <div>
-            <p>Archive</p>
+            <small>Archive</small>
             <h1>내 기록 보관함</h1>
-            <span>총 {diaries.length}개의 기록을 모아봤어요.</span>
+            <p>총 {diaries.length}개의 기록을 모아봤어요.</p>
           </div>
         </header>
 
@@ -113,7 +112,7 @@ export default function ArchivePage() {
             className="archive-order"
             onClick={() => setOrder((o) => (o === "desc" ? "asc" : "desc"))}
           >
-            {orderLabels[order]}
+            {orderLabels[order]} ⇅
           </button>
         </div>
 

@@ -10,6 +10,7 @@ import {
   updateDiary,
 } from "../api/diaryApi";
 import "./diary.css";
+import { withNumbers } from "./date";
 
 export default function DiaryPage() {
   const [diaries, setDiaries] = useState([]);
@@ -29,6 +30,8 @@ export default function DiaryPage() {
       setLoading(false);
     }
   }, []);
+
+  const numbered = useMemo(() => withNumbers(diaries), [diaries]);
 
   useEffect(() => {
     loadDiaries();
@@ -104,11 +107,10 @@ export default function DiaryPage() {
   return (
     <main className="diary-page">
       <div className="diary-container">
-        <header className="diary-header">
+        <header className="app-header">
           <div>
-            <p>Escape log</p>
-            <h1>나의 방탈출 기록</h1>
-            <span>잊고 싶지 않은 탈출의 순간을 모아보세요.</span>
+            <h1>내 기록</h1>
+            <p>잊고 싶지 않은 탈출의 순간을 모아보세요.</p>
           </div>
           <button
             type="button"
@@ -152,7 +154,7 @@ export default function DiaryPage() {
               <p>{loadError}</p>
             </div>
           ) : diaries.length ? (
-            diaries.map((diary) => (
+            numbered.map((diary) => (
               <DiaryCard
                 key={diary.diaryId}
                 diary={diary}

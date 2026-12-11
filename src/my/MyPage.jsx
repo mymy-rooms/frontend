@@ -3,7 +3,6 @@ import Icon from "../diary/Icon";
 import MyMenu from "./MyMenu";
 import ProfileCard from "./ProfileCard";
 import StatsCard from "./StatsCard";
-import { favoriteCategories } from "./data";
 import "./my.css";
 import { getDiaries } from "../api/diaryApi";
 import { getFriends } from "../api/friendApi";
@@ -35,7 +34,7 @@ export default function MyPage() {
       icon: "users",
       label: "친구 관리",
       value: counts.friends,
-      to: "/explore?tab=friends",
+      to: "/friends",
     },
     { icon: "heart", label: "위시리스트", value: counts.wishes, to: "/wish" },
     { icon: "settings", label: "앱 설정", value: "", to: "/my" },
@@ -70,8 +69,7 @@ export default function MyPage() {
     <main className="app-page">
       <header className="app-header">
         <div>
-          <small>My room</small>
-          <h1>마이</h1>
+          <h1>마이페이지</h1>
           <p>나의 탈출 여정과 취향을 한눈에 확인하세요.</p>
         </div>
         <button className="round-button" type="button" aria-label="설정">
@@ -93,15 +91,15 @@ export default function MyPage() {
         <MyMenu items={menuItems} />
       </section>
 
-      <section className="favorite-card">
+      {/* <section className="favorite-card">
         <small>나의 최애 카테고리</small>
         <div className="tags">
           {favoriteCategories.map((category) => (
             <span key={category}>{category}</span>
           ))}
         </div>
-      </section>
-      <p className="app-version">ROOM:NOTE · version 1.0.0</p>
+      </section> */}
+      <p className="app-version">MY-ROOM · version 1.0.0</p>
     </main>
   );
 }

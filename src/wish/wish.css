@@ -111,3 +111,29 @@
 .back-button:hover {
   color: #18181b;
 }
+.wish-public {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border: 1px solid rgb(0 0 0 / 4%);
+  border-radius: 20px;
+  background: white;
+  cursor: pointer;
+}
+.wish-public strong,
+.wish-public small {
+  display: block;
+}
+.wish-public small {
+  margin-top: 3px;
+  color: #71717a;
+  font-size: 12px;
+}
+.wish-public input {
+  width: 20px;
+  height: 20px;
+  accent-color: #18181b;
+}

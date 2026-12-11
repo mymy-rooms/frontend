@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { emptyDiary } from "./data";
 import { todayStr } from "./date";
 import CompanionPicker from "./CompanionPicker";
 import Icon from "./Icon";
@@ -18,7 +17,6 @@ function Field({ label, required, children }) {
 
 export default function DiaryForm({ diary, prefill, onClose, onSubmit }) {
   const [form, setForm] = useState({
-    ...emptyDiary,
     ...prefill,
     ...diary,
     companions: diary?.companions ?? [],

@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { createStore, getStores } from "../api/storeApi";
 import { createRoom } from "../api/roomApi";
 import { getCategories } from "../api/categoryApi";
-
-const NEW = "new";
+import StorePicker, { NEW } from "./StorePicker";
 
 export default function RoomForm({ onClose, onSaved }) {
   const [stores, setStores] = useState([]);
@@ -84,23 +83,18 @@ export default function RoomForm({ onClose, onSaved }) {
           </button>
         </header>
 
-        <label className="room-form-field">
+        <div className="room-form-field">
           <span>매장</span>
-          <select
+          <StorePicker
+            stores={stores}
             value={storeId}
-            onChange={(e) => setStoreId(e.target.value)}
+            onChange={setStoreId}
             disabled={!!createdStoreId}
-          >
-            <option value="">매장을 선택해 주세요</option>
-            {stores.map((s) => (
-              <option key={s.storeId} value={s.storeId}>
-                {s.storeName}
-                {s.location ? ` (${s.location})` : ""}
-              </option>
-            ))}
-            <option value={NEW}>+ 새 매장 추가</option>
-          </select>
-        </label>
+            onNewKeyword={(k) =>
+              k && setNewStore((c) => ({ ...c, storeName: k }))
+            }
+          />
+        </div>
 
         {isNewStore && (
           <div className="room-form-new-store">

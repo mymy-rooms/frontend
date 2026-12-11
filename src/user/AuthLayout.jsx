@@ -1,6 +1,12 @@
-import { Link } from 'react-router'
+import { Link } from "react-router";
 
-export default function AuthLayout({ eyebrow, title, description, children, footer }) {
+export default function AuthLayout({
+  eyebrow,
+  title,
+  description,
+  children,
+  footer,
+}) {
   return (
     <main className="auth-page">
       <div className="auth-page__brand">
@@ -22,5 +28,5 @@ export default function AuthLayout({ eyebrow, title, description, children, foot
 
       <p className="auth-page__caption">나의 모든 탈출을 한곳에 기록하세요.</p>
     </main>
-  )
+  );
 }

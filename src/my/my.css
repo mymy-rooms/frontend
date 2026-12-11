@@ -139,6 +139,7 @@
   padding: 20px;
   border-radius: 24px;
   background: #e4e4e7;
+  margin-bottom: 4px;
 }
 
 .favorite-card > small {
@@ -161,8 +162,4 @@
   color: #a1a1aa;
   font-size: 10px;
   text-align: center;
-}
-
-.favorite-card {
-  margin-bottom: 4px;
 }

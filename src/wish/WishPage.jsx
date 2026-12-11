@@ -5,6 +5,7 @@ import { createDiary } from "../api/diaryApi";
 import { getWishes, markDone } from "../api/wishApi";
 import DiaryForm from "../diary/DiaryForm";
 import { formatDate } from "../diary/date";
+import { getMe, updateSettings } from "../api/userApi";
 import "../diary/diary.css";
 import "./wish.css";
 
@@ -15,6 +16,7 @@ export default function WishPage() {
   const [tab, setTab] = useState("todo");
   const [confirming, setConfirming] = useState(null);
   const [writing, setWriting] = useState(null);
+  const [wishPublic, setWishPublic] = useState(true);
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
@@ -30,6 +32,12 @@ export default function WishPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    getMe()
+      .then((m) => setWishPublic(m.wishPublic ?? true))
+      .catch(() => {});
+  }, []);
 
   const todo = wishes.filter((w) => !w.isDone);
   const done = wishes.filter((w) => w.isDone);
@@ -47,22 +55,41 @@ export default function WishPage() {
     }
   };
 
+  const togglePublic = async () => {
+    const next = !wishPublic;
+    setWishPublic(next);
+    try {
+      await updateSettings({ wishPublic: next });
+    } catch (e) {
+      setWishPublic(!next);
+      setError(e.message);
+    }
+  };
+
   return (
     <main className="app-page">
       <button
         type="button"
         className="back-button"
-        onClick={() => navigate("/my")}
+        onClick={() => navigate(-1)}
       >
         <Icon name="back" />
       </button>
       <header className="app-header">
         <div>
-          <small>Wish list</small>
           <h1>위시리스트</h1>
           <p>가고 싶은 테마를 다녀오면 바로 기록해 보세요.</p>
         </div>
       </header>
+      <label className="wish-public">
+        <span>
+          <strong>친구에게 위시 공개</strong>
+          <small>
+            {wishPublic ? "친구가 내 위시를 볼 수 있어요" : "나만 볼 수 있어요"}
+          </small>
+        </span>
+        <input type="checkbox" checked={wishPublic} onChange={togglePublic} />
+      </label>
 
       <div className="segmented-control">
         <button
@@ -173,6 +200,8 @@ export default function WishPage() {
             prefill={{
               roomName: writing.roomName,
               storeName: writing.storeName,
+              score: 2.5,
+              scary: 2.5,
             }}
             onClose={() => setWriting(null)}
             onSubmit={handleSave}

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { getFriends } from "../api/friendApi";
 
 export default function CompanionPicker({ value, onChange }) {
@@ -7,6 +7,8 @@ export default function CompanionPicker({ value, onChange }) {
   const [friends, setFriends] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [friendKeyword, setFriendKeyword] = useState("");
+
   const inputId = useId();
 
   const addCustom = () => {
@@ -52,6 +54,12 @@ export default function CompanionPicker({ value, onChange }) {
     addCustom();
   };
 
+  const filteredFriends = useMemo(() => {
+    const k = friendKeyword.trim().toLowerCase();
+    if (!k) return friends;
+    return friends.filter((f) => f.nickname.toLowerCase().includes(k));
+  }, [friends, friendKeyword]);
+
   return (
     <div className="diary-field companion-picker">
       <label htmlFor={inputId}>함께한 사람</label>
@@ -92,33 +100,82 @@ export default function CompanionPicker({ value, onChange }) {
 
       <button
         type="button"
-        className="companion-toggle"
+        className={`companion-toggle ${showFriends ? "is-open" : ""}`}
         onClick={toggleFriends}
+        aria-expanded={showFriends}
       >
-        {showFriends ? "친구 목록 닫기" : "친구에서 선택"}
+        <span>{showFriends ? "친구 목록 닫기" : "친구에서 선택"}</span>
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
       </button>
 
       {showFriends && (
         <div className="companion-friends">
-          {loading && <p>불러오는 중...</p>}
-          {loadError && <p role="alert">{loadError}</p>}
-          {!loading && !loadError && !friends.length && (
-            <p>아직 친구가 없어요.</p>
+          {loading && <p className="companion-friends__msg">불러오는 중...</p>}
+          {loadError && (
+            <p className="companion-friends__msg" role="alert">
+              {loadError}
+            </p>
           )}
-          {friends.map((f) => {
-            const selected = value.some((c) => c.friendUserId === f.userId);
-            return (
-              <button
-                key={f.friendId}
-                type="button"
-                disabled={selected}
-                onClick={() => addFriend(f)}
-              >
-                {f.nickname}
-                {selected && " ✓"}
-              </button>
-            );
-          })}
+          {!loading && !loadError && !friends.length && (
+            <p className="companion-friends__msg">아직 친구가 없어요.</p>
+          )}
+
+          {friends.length > 0 && (
+            <>
+              <input
+                className="companion-friends__search"
+                value={friendKeyword}
+                onChange={(e) => setFriendKeyword(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                placeholder="친구 닉네임 검색"
+                aria-label="친구 검색"
+              />
+              <ul className="companion-friends__list">
+                {filteredFriends.map((f) => {
+                  const selected = value.some(
+                    (c) => c.friendUserId === f.userId,
+                  );
+                  return (
+                    <li key={f.friendId}>
+                      <button
+                        type="button"
+                        className={selected ? "is-selected" : ""}
+                        onClick={() => addFriend(f)}
+                        disabled={selected}
+                      >
+                        <span className="companion-friends__avatar">
+                          {f.nickname.slice(0, 1)}
+                        </span>
+                        <span className="companion-friends__name">
+                          {f.nickname}
+                        </span>
+                        <span className="companion-friends__state">
+                          {selected ? "추가됨" : "추가"}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+                {!filteredFriends.length && (
+                  <li className="companion-friends__msg">
+                    일치하는 친구가 없어요.
+                  </li>
+                )}
+              </ul>
+            </>
+          )}
         </div>
       )}
     </div>
