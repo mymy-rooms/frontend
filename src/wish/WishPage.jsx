@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useRef, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import Icon from "../diary/Icon";
 import { createDiary } from "../api/diaryApi";
@@ -17,6 +17,10 @@ export default function WishPage() {
   const [confirming, setConfirming] = useState(null);
   const [writing, setWriting] = useState(null);
   const [wishPublic, setWishPublic] = useState(true);
+  const [pendingDone, setPendingDone] = useState(null);
+  const [settingsReady, setSettingsReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const serverValue = useRef(true);
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
@@ -35,34 +39,51 @@ export default function WishPage() {
 
   useEffect(() => {
     getMe()
-      .then((m) => setWishPublic(m.wishPublic ?? true))
-      .catch(() => {});
+      .then((m) => {
+        const v = m.wishPublic ?? true;
+        serverValue.current = v;
+        setWishPublic(v);
+      })
+      .catch(() => {})
+      .finally(() => setSettingsReady(true));
   }, []);
 
   const todo = wishes.filter((w) => !w.isDone);
   const done = wishes.filter((w) => w.isDone);
   const list = tab === "todo" ? todo : done;
 
-  const handleSave = async (form) => {
-    const wish = writing;
-    await createDiary(form);
-    setWriting(null);
+  const finishWish = async (wishId) => {
     try {
-      await markDone(wish.wishId);
+      await markDone(wishId);
+      setPendingDone(null);
+      setError("");
       await load();
     } catch (e) {
+      setPendingDone(wishId);
       setError(`기록은 저장됐지만 위시를 완료 처리하지 못했어요. ${e.message}`);
     }
   };
 
+  const handleSave = async (form) => {
+    const wish = writing;
+    await createDiary(form);
+    setWriting(null);
+    await finishWish(wish.wishId);
+  };
+
   const togglePublic = async () => {
+    if (!settingsReady || saving) return;
     const next = !wishPublic;
     setWishPublic(next);
+    setSaving(true);
     try {
       await updateSettings({ wishPublic: next });
+      serverValue.current = next;
     } catch (e) {
-      setWishPublic(!next);
-      setError(e.message);
+      setWishPublic(serverValue.current);
+      setSettingsError(e.message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -88,7 +109,12 @@ export default function WishPage() {
             {wishPublic ? "친구가 내 위시를 볼 수 있어요" : "나만 볼 수 있어요"}
           </small>
         </span>
-        <input type="checkbox" checked={wishPublic} onChange={togglePublic} />
+        <input
+          type="checkbox"
+          checked={wishPublic}
+          disabled={!settingsReady || saving}
+          onChange={togglePublic}
+        />
       </label>
 
       <div className="segmented-control">
@@ -107,6 +133,11 @@ export default function WishPage() {
           다녀왔어요 {done.length}
         </button>
       </div>
+      {pendingDone && (
+        <button type="button" onClick={() => finishWish(pendingDone)}>
+          완료 처리 다시 시도
+        </button>
+      )}
 
       {error && (
         <div className="empty-box" role="alert">

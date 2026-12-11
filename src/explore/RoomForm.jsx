@@ -89,7 +89,7 @@ export default function RoomForm({ onClose, onSaved }) {
             stores={stores}
             value={storeId}
             onChange={setStoreId}
-            disabled={!!createdStoreId}
+            disabled={submitting || !!createdStoreId}
             onNewKeyword={(k) =>
               k && setNewStore((c) => ({ ...c, storeName: k }))
             }

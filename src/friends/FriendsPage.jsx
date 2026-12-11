@@ -45,6 +45,7 @@ export default function FriendsPage() {
       setReceived(r);
       setSent(s);
       setStatus("ready");
+      setError("");
     } catch (e) {
       if (my !== seq.current) return;
       setError(e.message);
@@ -196,10 +197,8 @@ export default function FriendsPage() {
           </div>
           {!friends.length && (
             <div className="empty-box">
-              아직 친구가 없어요.{" "}
-              <Link to="/explore?tab=friends">
-                둘러보기에서 친구를 찾아보세요.
-              </Link>
+              아직 친구가 없어요.
+              <Link to="/friends?tab=add">친구 찾으러 가기</Link>
             </div>
           )}
         </section>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { todayStr } from "./date";
 import CompanionPicker from "./CompanionPicker";
 import Icon from "./Icon";
@@ -16,11 +16,19 @@ function Field({ label, required, children }) {
 }
 
 export default function DiaryForm({ diary, prefill, onClose, onSubmit }) {
+  const DEFAULTS = {
+    roomName: "",
+    storeName: "",
+    memo: "",
+    score: 0,
+    scary: 0,
+  };
   const [form, setForm] = useState({
+    ...DEFAULTS,
     ...prefill,
     ...diary,
     companions: diary?.companions ?? [],
-    playedAt: diary?.playedAt ?? todayStr(),
+    playedAt: diary?.playedAt ?? diary?.createdAt?.slice(0, 10) ?? todayStr(),
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -29,6 +37,8 @@ export default function DiaryForm({ diary, prefill, onClose, onSubmit }) {
     setForm((current) => ({ ...current, [key]: value }));
     setSubmitError("");
   };
+
+  const initialPlayedAt = useRef(form.playedAt).current;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -39,7 +49,9 @@ export default function DiaryForm({ diary, prefill, onClose, onSubmit }) {
       await onSubmit({
         roomName: form.roomName.trim(),
         storeName: (form.storeName ?? "").trim(),
-        playedAt: form.playedAt,
+        ...(diary && form.playedAt === initialPlayedAt
+          ? {}
+          : { playedAt: form.playedAt }),
         companions: form.companions.map((c) => ({
           friendUserId: c.friendUserId ?? null,
           name: c.name,

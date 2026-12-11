@@ -25,6 +25,7 @@ export default function ExplorePage() {
     searchParams.get("tab") === "friends" ? "friends" : "rooms",
   );
   const loadSeq = useRef(0);
+  const roomSeq = useRef(0);
   const [isRoomFormOpen, setIsRoomFormOpen] = useState(false);
 
   const loadFriends = useCallback(async () => {
@@ -45,10 +46,12 @@ export default function ExplorePage() {
   }, []);
 
   const loadRooms = useCallback(async () => {
+    const seq = ++roomSeq.current;
     try {
-      setRooms(await getRooms());
+      const data = await getRooms();
+      if (seq === roomSeq.current) setRooms(data);
     } catch (e) {
-      setError(e.message);
+      if (seq === roomSeq.current) setError(e.message);
     }
   }, []);
 
