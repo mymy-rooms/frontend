@@ -105,73 +105,71 @@ export default function DiaryPage() {
   };
 
   return (
-    <main className="diary-page">
-      <div className="diary-container">
-        <header className="app-header">
-          <div>
-            <h1>내 기록</h1>
-            <p>잊고 싶지 않은 탈출의 순간을 모아보세요.</p>
-          </div>
-          <button
-            type="button"
-            className="diary-icon-button diary-header__more"
-            aria-label="더보기"
-          >
-            <Icon name="more" />
-          </button>
-        </header>
-
-        <section className="diary-summary" aria-label="기록 요약">
-          <div>
-            <small>총 기록</small>
-            <strong>
-              {diaries.length}
-              <i>개</i>
-            </strong>
-          </div>
-          <div>
-            <small>평균 평점</small>
-            <strong>
-              <Icon name="star" className="diary-summary__star" />
-              {averageScore}
-            </strong>
-          </div>
-        </section>
-
-        <div className="diary-list__heading">
-          <h2>모든 기록</h2>
-          <span>최근 기록순</span>
+    <main className="app-page diary-page">
+      <header className="app-header">
+        <div>
+          <h1>내 기록</h1>
+          <p>잊고 싶지 않은 탈출의 순간을 모아보세요.</p>
         </div>
+        <button
+          type="button"
+          className="diary-icon-button diary-header__more"
+          aria-label="더보기"
+        >
+          <Icon name="more" />
+        </button>
+      </header>
 
-        <section className="diary-list" aria-live="polite">
-          {loading ? (
-            <div className="diary-empty">
-              <p>불러오는 중...</p>
-            </div>
-          ) : loadError ? (
-            <div className="diary-empty">
-              <strong>기록을 불러오지 못했어요</strong>
-              <p>{loadError}</p>
-            </div>
-          ) : diaries.length ? (
-            numbered.map((diary) => (
-              <DiaryCard
-                key={diary.diaryId}
-                diary={diary}
-                onClick={setSelectedDiary}
-              />
-            ))
-          ) : (
-            <div className="diary-empty">
-              <span>
-                <Icon name="archive" />
-              </span>
-              <strong>아직 기록이 없어요</strong>
-              <p>첫 번째 방탈출의 기억을 남겨보세요.</p>
-            </div>
-          )}
-        </section>
+      <section className="diary-summary" aria-label="기록 요약">
+        <div>
+          <small>총 기록</small>
+          <strong>
+            {diaries.length}
+            <i>개</i>
+          </strong>
+        </div>
+        <div>
+          <small>평균 평점</small>
+          <strong>
+            <Icon name="star" className="diary-summary__star" />
+            {averageScore}
+          </strong>
+        </div>
+      </section>
+
+      <div className="diary-list__heading">
+        <h2>모든 기록</h2>
+        <span>최근 기록순</span>
       </div>
+
+      <section className="diary-list" aria-live="polite">
+        {loading ? (
+          <div className="diary-empty">
+            <p>불러오는 중...</p>
+          </div>
+        ) : loadError ? (
+          <div className="diary-empty">
+            <strong>기록을 불러오지 못했어요</strong>
+            <p>{loadError}</p>
+          </div>
+        ) : diaries.length ? (
+          numbered.map((diary) => (
+            <DiaryCard
+              key={diary.diaryId}
+              diary={diary}
+              onClick={setSelectedDiary}
+            />
+          ))
+        ) : (
+          <div className="diary-empty">
+            <span>
+              <Icon name="archive" />
+            </span>
+            <strong>아직 기록이 없어요</strong>
+            <p>첫 번째 방탈출의 기억을 남겨보세요.</p>
+          </div>
+        )}
+      </section>
 
       <button
         type="button"

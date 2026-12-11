@@ -11,7 +11,7 @@
   border-radius: 14px;
   background: #e4e4e7;
 }
-.diary-page .archive-tabs button {
+.archive-tabs button {
   padding: 8px 18px;
   border: 0;
   border-radius: 10px;
@@ -22,12 +22,13 @@
   font-weight: 600;
   cursor: pointer;
 }
-.diary-page .archive-tabs button.active {
+.archive-tabs button.active {
   background: white;
   color: #18181b;
   box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
 }
-.diary-page .archive-order {
+
+.archive-order {
   padding: 8px 14px;
   border: 1px solid #e4e4e7;
   border-radius: 999px;
@@ -42,7 +43,7 @@
   margin-top: 8px;
 }
 
-.diary-page .back-button {
+.back-button {
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -56,6 +57,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-.diary-page .back-button:hover {
+
+.back-button:hover {
   color: #18181b;
 }

@@ -72,93 +72,90 @@ export default function ArchivePage() {
       : { desc: "높은 점수순", asc: "낮은 점수순" };
 
   return (
-    <main className="diary-page">
-      <div className="diary-container">
-        <button
-          type="button"
-          className="back-button"
-          aria-label="돌아가기"
-          onClick={() => navigate(-1)}
-        >
-          <Icon name="back" />
-        </button>
-        <header className="app-header">
-          <div>
-            <small>Archive</small>
-            <h1>내 기록 보관함</h1>
-            <p>총 {diaries.length}개의 기록을 모아봤어요.</p>
-          </div>
-        </header>
+    <main className="app-page diary-page">
+      <button
+        type="button"
+        className="back-button"
+        aria-label="돌아가기"
+        onClick={() => navigate(-1)}
+      >
+        <Icon name="back" />
+      </button>
+      <header className="app-header">
+        <div>
+          <small>Archive</small>
+          <h1>내 기록 보관함</h1>
+          <p>총 {diaries.length}개의 기록을 모아봤어요.</p>
+        </div>
+      </header>
 
-        <div className="archive-controls">
-          <div className="archive-tabs" role="tablist">
-            <button
-              type="button"
-              className={view === "date" ? "active" : ""}
-              onClick={() => setView("date")}
-            >
-              날짜별
-            </button>
-            <button
-              type="button"
-              className={view === "score" ? "active" : ""}
-              onClick={() => setView("score")}
-            >
-              점수별
-            </button>
-          </div>
+      <div className="archive-controls">
+        <div className="archive-tabs" role="tablist">
           <button
             type="button"
-            className="archive-order"
-            onClick={() => setOrder((o) => (o === "desc" ? "asc" : "desc"))}
+            className={view === "date" ? "active" : ""}
+            onClick={() => setView("date")}
           >
-            {orderLabels[order]} ⇅
+            날짜별
+          </button>
+          <button
+            type="button"
+            className={view === "score" ? "active" : ""}
+            onClick={() => setView("score")}
+          >
+            점수별
           </button>
         </div>
-
-        {status === "loading" && (
-          <div className="diary-empty">
-            <p>불러오는 중...</p>
-          </div>
-        )}
-        {status === "error" && (
-          <div className="diary-empty">
-            <strong>기록을 불러오지 못했어요</strong>
-            <p>{error}</p>
-            <button type="button" onClick={load}>
-              다시 불러오기
-            </button>
-          </div>
-        )}
-        {status === "ready" && !diaries.length && (
-          <div className="diary-empty">
-            <strong>아직 기록이 없어요</strong>
-            <p>방탈출 기록을 남기면 여기에 모여요.</p>
-          </div>
-        )}
-
-        {status === "ready" &&
-          groups.map((group) => (
-            <section key={group.key} className="archive-group">
-              {view === "date" && (
-                <div className="diary-list__heading">
-                  <h2>{group.label}</h2>
-                  <span>{group.items.length}개</span>
-                </div>
-              )}
-              <div className="diary-list">
-                {group.items.map((diary) => (
-                  <DiaryCard
-                    key={diary.diaryId}
-                    diary={diary}
-                    onClick={setSelected}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
+        <button
+          type="button"
+          className="archive-order"
+          onClick={() => setOrder((o) => (o === "desc" ? "asc" : "desc"))}
+        >
+          {orderLabels[order]} ⇅
+        </button>
       </div>
 
+      {status === "loading" && (
+        <div className="diary-empty">
+          <p>불러오는 중...</p>
+        </div>
+      )}
+      {status === "error" && (
+        <div className="diary-empty">
+          <strong>기록을 불러오지 못했어요</strong>
+          <p>{error}</p>
+          <button type="button" onClick={load}>
+            다시 불러오기
+          </button>
+        </div>
+      )}
+      {status === "ready" && !diaries.length && (
+        <div className="diary-empty">
+          <strong>아직 기록이 없어요</strong>
+          <p>방탈출 기록을 남기면 여기에 모여요.</p>
+        </div>
+      )}
+
+      {status === "ready" &&
+        groups.map((group) => (
+          <section key={group.key} className="archive-group">
+            {view === "date" && (
+              <div className="diary-list__heading">
+                <h2>{group.label}</h2>
+                <span>{group.items.length}개</span>
+              </div>
+            )}
+            <div className="diary-list">
+              {group.items.map((diary) => (
+                <DiaryCard
+                  key={diary.diaryId}
+                  diary={diary}
+                  onClick={setSelected}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
       {selected && (
         <DiaryDetail diary={selected} onClose={() => setSelected(null)} />
       )}
